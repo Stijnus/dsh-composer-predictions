@@ -1,0 +1,37 @@
+name: purge-market-index
+
+# The plugin market reads this index from jsDelivr, which caches branch URLs on
+# its CDN. Purging on every index commit keeps the served copy equal to the
+# branch head instead of waiting out the cache TTL.
+#
+# jsDelivr exposes no authenticated purge: the endpoint takes the same public
+# path the CDN serves, so a shallow clone and a token are not needed. A failed
+# purge is a warning rather than a failed run — the index still reaches clients
+# once the cache expires.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - market-index.json
+
+permissions:
+  contents: read
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge jsDelivr
+        run: |
+          target="https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/market-index.json"
+          for attempt in 1 2 3; do
+            if body="$(curl -fsS --max-time 30 "${target}")"; then
+              echo "${body}"
+              exit 0
+            fi
+            echo "purge attempt ${attempt} failed; retrying"
+            sleep 5
+          done
+          echo "::warning::jsDelivr purge failed; the CDN serves the previous index until its TTL expires"
