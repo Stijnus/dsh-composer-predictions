@@ -172,6 +172,15 @@ test('final suggestions have an accessible announcement, previews do not', async
   assert.equal(preview.children[0].children[0], '')
 })
 
+test('the ghost lets a click fall through to the editor underneath', async () => {
+  const continuation = (await mount()).tree
+  const ghost = continuation.children[1]
+  assert.equal(ghost.props['data-composer-prediction'], 'continue')
+  assert.equal(ghost.props.style.pointerEvents, 'none')
+  const next = (await mount({ draft: '' })).tree
+  assert.equal(next.children[1].props.style.pointerEvents, 'none')
+})
+
 test('a visible ghost hides the host placeholder it is painted over', async () => {
   const ready = (await mount()).tree
   const rule = ready.children.find((child) => child !== undefined && child !== null && child.type === 'style')

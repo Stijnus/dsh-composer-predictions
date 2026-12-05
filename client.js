@@ -1062,7 +1062,9 @@ window.__ModuleLoader__.load({
         h('span', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' } }, ghost.active ? '' : t('ready').replace('{text}', current)),
         h('div',
           {
-            style: { ...style, ...box },
+            // Painted over the draft: a click there belongs to the editor, not
+            // to the suggestion, or the caret cannot be placed under it.
+            style: { ...style, ...box, pointerEvents: 'none' },
             'aria-hidden': 'true',
             'data-composer-prediction': ghost.mode,
             title: current,
