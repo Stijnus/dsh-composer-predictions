@@ -244,6 +244,51 @@
           }
         }
       ]
+    },
+    {
+      "name": "dsh-composer-snippets",
+      "title": {
+        "en": "Snippets",
+        "zh": "快捷片段"
+      },
+      "description": {
+        "en": "Save frequently used prompts, commands, and examples as Markdown snippets, then insert them into the composer from the / menu or a short /trigger. Nothing is sent until you submit, and snippet files live in ~/.dsh/snippets.",
+        "zh": "把常用的提示词、命令和示例保存为 Markdown 片段，通过 / 菜单或简短的 / 触发词插入输入框。插入只填充草稿，片段文件放在 ~/.dsh/snippets。"
+      },
+      "author": "stijnus",
+      "homepage": "https://github.com/Stijnus/dsh-composer-snippets",
+      "repository": {
+        "url": "https://github.com/Stijnus/dsh-composer-snippets"
+      },
+      "metadata": {
+        "category": "ui-experience",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "snippets",
+          "prompts",
+          "composer",
+          "slash-command",
+          "prompt-library",
+          "text-expansion",
+          "快捷片段",
+          "提示词"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1796514388,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-rc.3 <0.3.0-0"
+          }
+        }
+      ]
     }
   ]
 }
