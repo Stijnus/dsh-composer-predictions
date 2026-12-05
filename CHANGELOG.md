@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-05
+
 ### Added
 
 - **Ctrl+Alt+Enter** asks for a prediction at once: it continues the draft with
@@ -234,7 +236,8 @@ first registry version is `1.1.0`.)
 - Requires a Harness build that provides `conversation.input.overlay`,
   `ctx.llm`, and `sessions.deriveMessages()`.
 
-[Unreleased]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.2.10...HEAD
+[Unreleased]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.2.10...v1.3.0
 [1.2.10]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.2.9...v1.2.10
 [1.2.9]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.2.8...v1.2.9
 [1.2.8]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.2.7...v1.2.8
