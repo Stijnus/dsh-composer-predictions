@@ -19,6 +19,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   so a Chinese thread no longer receives an English continuation.
 - A candidate that merely quotes the agent's last reply back is dropped instead
   of being offered as the user's next message.
+- The suggestion painted over the draft no longer swallows pointer input:
+  clicking where the ghost sits now places the caret in the composer instead of
+  doing nothing.
 
 ## [1.2.10] - 2026-11-22
 
