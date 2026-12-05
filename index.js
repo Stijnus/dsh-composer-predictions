@@ -53,6 +53,9 @@ const CONTINUE_CUE = 'Write only the continuation text.'
 /** Prompt labels that must never surface as suggestions. */
 const PROMPT_LABELS = ['conversation tail (oldest first)', 'recent tool activity (oldest first)', 'draft text ending at the caret']
 
+/** Shortest agent reply that a candidate may not quote back verbatim. */
+const ECHO_MIN_CHARS = 40
+
 const NEXT_SYSTEM_PROMPT = [
   'You are the follow-up suggestion engine inside a coding agent chat UI.',
   'You receive the tail of a conversation between a USER and an AI coding agent,',
@@ -76,6 +79,7 @@ const CONTINUE_SYSTEM_PROMPT = [
   'Write what should come next, as the user would type it.',
   'Rules:',
   '- Return up to {max} alternative continuations, most likely first, one per line.',
+  '- Write in the language of the conversation and of the draft; never switch to another language.',
   '- Continue from the end of the draft; never repeat text the draft already contains.',
   '- Start with a space only when the draft needs one before the next word.',
   '- No numbering, bullets, quotes, markdown, or explanation.',
@@ -429,8 +433,8 @@ function joinShared(shared, signal, onDelta) {
  * @returns `{ items }` on success or `{ items: [], reason }` when none is usable.
  */
 async function predict(ctx, options, session, mode, draft, route, signal, onDelta) {
-  const prompt = buildPrompt(session, options, mode, draft)
-  if (prompt === null) return { items: [], reason: 'no-conversation' }
+  const built = buildPrompt(session, options, mode, draft)
+  if (built === null) return { items: [], reason: 'no-conversation' }
 
   const system = (mode === 'continue' ? CONTINUE_SYSTEM_PROMPT : NEXT_SYSTEM_PROMPT).replace(
     '{max}',
@@ -449,7 +453,7 @@ async function predict(ctx, options, session, mode, draft, route, signal, onDelt
         return effort === undefined ? controls : { ...controls, reasoningEffort: effort }
       },
     )
-    const messages = [{ role: 'user', content: [{ type: 'text', text: prompt }] }]
+    const messages = [{ role: 'user', content: [{ type: 'text', text: built.prompt }] }]
     for await (const chunk of call.stream({ ...call.config, messages, system, signal: deadline.signal })) {
       deadline.signal.throwIfAborted()
       if (chunk.type === 'text-delta') {
@@ -471,7 +475,13 @@ async function predict(ctx, options, session, mode, draft, route, signal, onDelt
   if (finish.kind === 'max-tokens') text = text.slice(0, text.lastIndexOf('\n') + 1)
 
   const cue = mode === 'continue' ? CONTINUE_CUE : NEXT_CUE
-  const items = normalizeCandidates(text, options.maxSuggestions, mode === 'continue' ? draft : '', cue)
+  const items = normalizeCandidates(
+    text,
+    options.maxSuggestions,
+    mode === 'continue' ? draft : '',
+    cue,
+    built.lastAssistant,
+  )
   return items.length === 0 ? { items: [], reason: 'empty' } : { items }
 }
 
@@ -525,7 +535,9 @@ function resolveRoute(ctx, session, options) {
 /**
  * Render the conversation tail, recent tool activity, and (in continuation
  * mode) the draft as one bounded prompt.
- * @returns `null` when `next` mode has no completed assistant reply to follow.
+ * @returns `null` when `next` mode has no completed assistant reply to follow,
+ *   else `{ prompt, lastAssistant }`; `lastAssistant` is the agent's latest
+ *   reply, so candidates that merely quote it back can be dropped.
  */
 function buildPrompt(session, options, mode, draft) {
   const picked = []
@@ -604,7 +616,8 @@ function buildPrompt(session, options, mode, draft) {
   } else {
     lines.push('', NEXT_CUE)
   }
-  return lines.join('\n')
+  const lastAssistant = picked.filter((message) => message.role === 'assistant').at(-1)?.text ?? ''
+  return { prompt: lines.join('\n'), lastAssistant }
 }
 
 function plainText(blocks) {
@@ -620,12 +633,16 @@ function clip(text, maximum) {
 }
 
 /** Split model output into clean, de-duplicated, bounded candidates. */
-function normalizeCandidates(text, maximum, draft, cue = '') {
+function normalizeCandidates(text, maximum, draft, cue = '', lastAssistant = '') {
   const items = []
   const seen = new Set()
   const prefix = draft === '' ? '' : draft.trimEnd()
   const prefixLower = prefix.toLocaleLowerCase()
   const cueIdentity = identityOf(cue)
+  // A long earlier reply is worth rejecting when the model copies it instead of
+  // writing a new line; short replies like "Done" stay valid user messages.
+  const echo = lastAssistant.replace(/\s+/gu, ' ').trim()
+  const echoIdentity = echo.length >= ECHO_MIN_CHARS ? identityOf(echo) : ''
 
   for (const raw of text.split(/\r?\n/)) {
     // Keep whether the line began with whitespace: for a continuation the model
@@ -656,6 +673,7 @@ function normalizeCandidates(text, maximum, draft, cue = '') {
 
     const identity = identityOf(body)
     if (isInstructionEcho(identity, cueIdentity)) continue
+    if (echoIdentity !== '' && identity === echoIdentity) continue
     if (seen.has(identity)) continue
     seen.add(identity)
     items.push(body)
