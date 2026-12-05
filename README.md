@@ -110,9 +110,12 @@ https://raw.githubusercontent.com/Stijnus/dsh-composer-predictions/main/market-i
 3. When the `Tab` hint appears, **Tab** turns the current candidate into an editable draft.
    **Alt+Down** shows the next candidate, **Alt+Up** the previous one.
    **Escape** dismisses, and typing hides the ghost without sending anything.
-   **Ctrl+Alt+Enter** asks at once instead of waiting for the pause: it
-   continues the draft (caret at the end) or, with an empty composer, suggests
-   the next message.
+   **Ctrl+Alt+Enter** (⌘⌥⏎ on a Mac) asks at once instead of waiting for the
+   pause: it continues the draft (caret at the end) or, with an empty composer,
+   suggests the next message.
+   **Option+↑/↓** (macOS's paragraph navigation) is only claimed while a ghost
+   with more than one candidate is on screen; otherwise the composer keeps the
+   system behaviour.
 4. Accepting never submits the message; edit it or press Enter yourself.
 
 ![Next-message ghost](https://raw.githubusercontent.com/Stijnus/dsh-composer-predictions/main/docs/next-message-ghost.png)
@@ -160,7 +163,7 @@ CLI 用户可运行 `dsh plugin --profile web add dsh-composer-predictions`，
   requests from different views have independent cancellation and may each call the model.
 - The **Client half** registers into `conversation.input.overlay`, debounces
   requests (600 ms after a turn settles, or one second after typing stops by default),
-  also asks immediately on Ctrl+Alt+Enter, aborts superseded requests, and
+  also asks immediately on Ctrl+Alt+Enter or ⌘⌥⏎, aborts superseded requests, and
   renders the ghost over the empty composer or at the caret. It measures the resident editor, so the ghost follows its padding,
   line height, and scroll position.
 - While a ghost is on screen the composer's own placeholder is hidden

@@ -248,3 +248,30 @@ test('the Settings switch still turns Ctrl+Alt+Enter off', async () => {
   assert.equal(press.prevented, false)
   assert.equal(view.requests.filter(({ method }) => method === 'POST').length, 0)
 })
+
+test('Cmd+Alt+Enter asks too, for Mac keyboards', async () => {
+  const view = await mount({
+    draft: 'Can you also',
+    delaySeconds: 12,
+    predict: () => Response.json({ suggestions: [' update the README'] }),
+  })
+  for (const effect of view.effects) effect()
+  const press = keyEvent('Enter', { metaKey: true, altKey: true })
+  view.listeners.get('keydown')(press)
+  assert.equal(press.prevented, true, 'the shortcut owns the key')
+  const post = view.requests.find(({ method }) => method === 'POST')
+  assert.deepEqual(JSON.parse(post.body), { sessionId: 's1', mode: 'continue', draft: 'Can you also' })
+})
+
+test('Cmd+Enter without Option stays with the composer', async () => {
+  const view = await mount({
+    draft: 'Can you also',
+    delaySeconds: 12,
+    predict: () => Response.json({ suggestions: [] }),
+  })
+  for (const effect of view.effects) effect()
+  const press = keyEvent('Enter', { metaKey: true })
+  view.listeners.get('keydown')(press)
+  assert.equal(press.prevented, false)
+  assert.equal(view.requests.filter(({ method }) => method === 'POST').length, 0)
+})

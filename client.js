@@ -107,7 +107,7 @@ window.__ModuleLoader__.load({
         accept: 'Press Tab to accept this suggestion',
         more: 'Alt+Down for the next suggestion',
         enabled: 'Composer predictions',
-        description: 'Suggest your next message and continue drafts using model tokens. The switch applies to this device; the model and pause are saved to the active profile. Ctrl+Alt+Enter asks at once.',
+        description: 'Suggest your next message and continue drafts using model tokens. The switch applies to this device; the model and pause are saved to the active profile. Ctrl+Alt+Enter (⌘⌥⏎ on Mac) asks at once.',
         starSuite: 'Star the suite',
         starSuiteTitle: 'Star the Stijnus DSH plugin suite on GitHub',
         predictionModel: 'Prediction model',
@@ -130,7 +130,7 @@ window.__ModuleLoader__.load({
         accept: '按 Tab 采纳该建议',
         more: '按 Alt+↓ 查看下一条建议',
         enabled: '输入预测',
-        description: '预测下一条消息和续写草稿会消耗模型用量。开关仅对当前设备生效，模型和停顿时间保存到当前配置。Ctrl+Alt+Enter 可立即请求。',
+        description: '预测下一条消息和续写草稿会消耗模型用量。开关仅对当前设备生效，模型和停顿时间保存到当前配置。Ctrl+Alt+Enter（Mac 为 ⌘⌥⏎）可立即请求。',
         starSuite: '为插件套件点星',
         starSuiteTitle: '在 GitHub 上为 Stijnus 的 DSH 插件套件点星',
         predictionModel: '预测模型',
@@ -783,12 +783,14 @@ window.__ModuleLoader__.load({
         return () => clearTimeout(timer)
       }, [sessionId, draft, request, predictionsEnabled, compositionEnd, delaySeconds, provider, model])
 
-      // Ctrl+Alt+Enter asks at once instead of waiting for the pause: a
-      // continuation when the caret ends a draft, otherwise the next message.
-      // The Settings switch stays the only on/off switch.
+      // Ctrl+Alt+Enter (⌘⌥⏎ on a Mac) asks at once instead of waiting for the
+      // pause: a continuation when the caret ends a draft, otherwise the next
+      // message. The Settings switch stays the only on/off switch.
       React.useEffect(() => {
         const onKeyDown = (event) => {
-          if (!event.ctrlKey || !event.altKey || event.key !== 'Enter') return
+          // Command is the Mac counterpart of Control; either one works so an
+          // external PC keyboard keeps its habit.
+          if (!event.altKey || (!event.ctrlKey && !event.metaKey) || event.key !== 'Enter') return
           if (!predictionsEnabled || event.defaultPrevented) return
           // An IME candidate window owns the keyboard while composing.
           if (event.isComposing === true || event.keyCode === 229 || composingRef.current) return
