@@ -12,6 +12,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the caret at its end or, with an empty composer, suggests the next message,
   without waiting for the typing pause. The Settings switch stays the only
   on/off switch.
+- **⌘⌥⏎** does the same on a Mac, where Control is not the habit; both combos
+  work on every platform, so an external PC keyboard keeps its shortcut.
+- Documented that **Option+↑/↓** are only claimed while a ghost with more than
+  one candidate is visible, leaving macOS's paragraph navigation untouched
+  otherwise.
 
 ### Fixed
 
