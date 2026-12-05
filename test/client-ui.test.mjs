@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 
 const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
 
-async function mount({ draft = 'Can you also', active = false, stream = '', items = [' update the README'], caret = 100, width = 600, insert = true, delaySeconds = 5, settingsFail = false, predict, route = { provider: '', model: '' } } = {}) {
+async function mount({ draft = 'Can you also', active = false, stream = '', items = [' update the README'], caret = 100, width = 600, insert = true, delaySeconds = 5, settingsFail = false, enabled = true, predict, route = { provider: '', model: '' } } = {}) {
   let definition, registered, request
   let index = 0
   let refIndex = 0
@@ -14,8 +14,23 @@ async function mount({ draft = 'Can you also', active = false, stream = '', item
   const effects = [], layouts = [], listeners = new Map(), inserted = []
   const editor = { contains: () => true, getBoundingClientRect: () => ({ width, height: 100 }) }
   const card = { contains: () => true, querySelector: () => editor, getBoundingClientRect: () => ({ left: 0, top: 0, right: width, width, height: 100 }) }
-  const document = { activeElement: editor, hidden: false, querySelector: () => card, createRange: () => ({ selectNodeContents() {}, setEnd() {}, toString: () => draft }), addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener() {} }
-  const window = { __ModuleLoader__: { load: value => { definition = value } }, getSelection: () => ({ rangeCount: 1, getRangeAt: () => ({ collapsed: true, startContainer: {}, startOffset: draft.length, getBoundingClientRect: () => ({ left: caret, top: 10, width: 0, height: 24 }) }) }), getComputedStyle: () => ({ lineHeight: '24px' }), addEventListener: (name, fn) => windowListeners.set(name, fn), removeEventListener() {} }
+  // Every listener for one document event fires, as in the browser. Effects are
+  // not torn down between test rerenders, so handlers are tracked by identity.
+  const documentListeners = new Map()
+  const listen = (name, fn) => {
+    const list = documentListeners.get(name) ?? []
+    if (!list.includes(fn)) list.push(fn)
+    documentListeners.set(name, list)
+    listeners.set(name, (event) => { for (const handler of [...list]) handler(event) })
+  }
+  const unlisten = (name, fn) => {
+    const list = documentListeners.get(name)
+    if (list === undefined) return
+    const at = list.indexOf(fn)
+    if (at >= 0) list.splice(at, 1)
+  }
+  const document = { activeElement: editor, hidden: false, querySelector: () => card, createRange: () => ({ selectNodeContents() {}, setEnd() {}, toString: () => draft }), addEventListener: listen, removeEventListener: unlisten }
+  const window = { localStorage: { getItem: key => (key && !enabled ? 'false' : 'true'), setItem() {} }, __ModuleLoader__: { load: value => { definition = value } }, getSelection: () => ({ rangeCount: 1, getRangeAt: () => ({ collapsed: true, startContainer: {}, startOffset: draft.length, getBoundingClientRect: () => ({ left: caret, top: 10, width: 0, height: 24 }) }) }), getComputedStyle: () => ({ lineHeight: '24px' }), addEventListener: (name, fn) => windowListeners.set(name, fn), removeEventListener() {} }
   const react = { Fragment: 'fragment', createElement: (type, props, ...children) => {
     const element = { type, props, children }
     // React assigns refs before effects; the harness does the same so the
@@ -185,4 +200,42 @@ test('a changed prediction model re-arms the next-message request, the first set
   view.rerender()
   for (const effect of view.effects) effect()
   assert.equal(view.state[3], 1, 'an unchanged route does not bump it again')
+})
+
+test('Ctrl+Alt+Enter asks for the continuation without waiting for the pause', async () => {
+  const view = await mount({
+    draft: 'Can you also',
+    delaySeconds: 12,
+    predict: () => Response.json({ suggestions: [' update the README'] }),
+  })
+  for (const effect of view.effects) effect()
+  assert.deepEqual(view.timers.map(({ delay }) => delay), [12000])
+  const press = keyEvent('Enter', { ctrlKey: true, altKey: true })
+  view.listeners.get('keydown')(press)
+  assert.equal(press.prevented, true, 'the shortcut owns the key')
+  const post = view.requests.find(({ method }) => method === 'POST')
+  assert.deepEqual(JSON.parse(post.body), { sessionId: 's1', mode: 'continue', draft: 'Can you also' })
+  assert.deepEqual(view.timers.map(({ delay }) => delay), [12000], 'the pause timer is left alone')
+})
+
+test('Ctrl+Alt+Enter with an empty composer asks for the next message', async () => {
+  const view = await mount({ draft: '', delaySeconds: 12, predict: () => Response.json({ suggestions: ['next'] }) })
+  for (const effect of view.effects) effect()
+  const press = keyEvent('Enter', { ctrlKey: true, altKey: true })
+  view.listeners.get('keydown')(press)
+  assert.equal(press.prevented, true)
+  assert.deepEqual(JSON.parse(view.requests.at(-1).body), { sessionId: 's1', mode: 'next', draft: '' })
+})
+
+test('the Settings switch still turns Ctrl+Alt+Enter off', async () => {
+  const view = await mount({
+    draft: 'Can you also',
+    enabled: false,
+    predict: () => Response.json({ suggestions: [] }),
+  })
+  for (const effect of view.effects) effect()
+  const press = keyEvent('Enter', { ctrlKey: true, altKey: true })
+  view.listeners.get('keydown')(press)
+  assert.equal(press.prevented, false)
+  assert.equal(view.requests.filter(({ method }) => method === 'POST').length, 0)
 })

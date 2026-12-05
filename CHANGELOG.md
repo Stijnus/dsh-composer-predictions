@@ -6,6 +6,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Ctrl+Alt+Enter** asks for a prediction at once: it continues the draft with
+  the caret at its end or, with an empty composer, suggests the next message,
+  without waiting for the typing pause. The Settings switch stays the only
+  on/off switch.
+
+### Fixed
+
+- A continuation prompt now asks the model to keep the conversation's language,
+  so a Chinese thread no longer receives an English continuation.
+- A candidate that merely quotes the agent's last reply back is dropped instead
+  of being offered as the user's next message.
+
 ## [1.2.10] - 2026-11-22
 
 ### Fixed

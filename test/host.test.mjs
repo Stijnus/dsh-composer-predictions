@@ -594,3 +594,39 @@ test('disconnect cancels only that request and never caches its partial output',
   assert.equal(JSON.parse(next.chunks.join('')).cached, false)
   assert.equal(harness.llmCalls.length, 2)
 })
+
+test('a continuation asks the model to keep the conversation language', async () => {
+  const harness = makeHarness({ reply: '先跑一遍测试' })
+  harness.sessions.set('s1', makeSession([
+    text('user', '构建失败了。'),
+    text('assistant', '失败在 parser 测试里。'),
+  ]))
+
+  const response = await callRoute(harness.routes.get(STREAM_ENTRY), {
+    sessionId: 's1',
+    mode: 'continue',
+    draft: '请',
+  })
+  assert.match(harness.llmCalls[0].request.system, /Write in the language of the conversation and of the draft/)
+  assert.deepEqual(sseEvents(response).at(-1).items, ['先跑一遍测试'])
+})
+
+test('a candidate that quotes the last agent reply back is dropped', async () => {
+  const harness = makeHarness({
+    reply: 'The failure is in test/parser.test.ts; the fixture expects a trailing newline.',
+  })
+  harness.sessions.set('s1', makeSession(CONVERSATION))
+
+  const response = await callRoute(harness.routes.get(JSON_ENTRY), { sessionId: 's1' })
+  const payload = JSON.parse(response.chunks.join(''))
+  assert.deepEqual(payload.suggestions, [])
+  assert.equal(payload.reason, 'empty')
+})
+
+test('a short agent reply is still a possible user message', async () => {
+  const harness = makeHarness({ reply: 'Done' })
+  harness.sessions.set('s1', makeSession([text('user', 'Fix the typo.'), text('assistant', 'Done')]))
+
+  const response = await callRoute(harness.routes.get(JSON_ENTRY), { sessionId: 's1' })
+  assert.deepEqual(JSON.parse(response.chunks.join('')).suggestions, ['Done'])
+})
