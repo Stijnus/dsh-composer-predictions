@@ -75,6 +75,12 @@ test('client half registers the composer overlay and settings sidebar section', 
   assert.equal(localeRegistrations.length, 1)
   assert.equal(localeRegistrations[0].namespace, 'composer-predictions')
   assert.equal(typeof localeRegistrations[0].dictionaries.en.accept, 'string')
+  for (const profile of ['en', 'zh']) {
+    for (const key of ['conflictTitle', 'conflictBody']) {
+      assert.equal(typeof localeRegistrations[0].dictionaries[profile][key], 'string',
+        `${profile} carries the Codex UI conflict copy for ${key}`)
+    }
+  }
 
   assert.equal(registered.length, 2)
   assert.deepEqual(injected.filter(name => name.startsWith('settings.')), ['settings.section'])

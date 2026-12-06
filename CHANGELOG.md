@@ -6,6 +6,26 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-06
+
+### Added
+
+- The **Composer predictions** Settings section detects Codex UI's built-in
+  prediction overlay and shows the `codex-ui-composer` profile override, so a
+  second predictor does not silently compete for the composer
+  ([MichengAI/dsh-codex-ui#130](https://github.com/MichengAI/dsh-codex-ui/issues/130)).
+
+### Fixed
+
+- Documented how to run alongside Codex UI. Its bundled copy of this plugin
+  registers a second ghost on `conversation.input.overlay`, which can cover this
+  plugin's suggestion and make `Tab` accept the other text; disabling one
+  predictor removes the overlap.
+
+### Changed
+
+- README (English and Chinese) explains the Codex UI coexistence override.
+
 ## [1.3.0] - 2026-12-05
 
 ### Added

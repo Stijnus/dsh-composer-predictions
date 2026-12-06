@@ -198,6 +198,26 @@ Override the row in your profile's `cordis.patch.yml`:
 A route override is a pair: half a pair is ignored and the Session route wins.
 A suggestion longer than 240 characters is cut at a word boundary.
 
+### Running alongside Codex UI
+
+`@michengai/dsh-codex-ui` bundles its own copy of this predictor (currently the
+1.2.8 client) and registers a second ghost on `conversation.input.overlay`. With
+both active, the ghosts paint over each other and `Tab` can accept the other
+plugin's text. Keep one predictor by turning Codex UI's copy off in your
+profile:
+
+```yaml
+- id: codex-ui-composer
+  config:
+    prediction: false
+```
+
+Restart the Harness after saving. Codex UI's theme, composer and history
+features stay enabled; only its built-in prediction engine stops. The
+**Composer predictions** Settings section also detects this conflict and shows
+the same override. Tracked upstream in
+[MichengAI/dsh-codex-ui#130](https://github.com/MichengAI/dsh-codex-ui/issues/130).
+
 ## Privacy and limits
 
 - The conversation tail, recent tool activity and (in continuation mode) the

@@ -31,6 +31,9 @@ window.__ModuleLoader__.load({
       '.cp-setting-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 24px}',
       '.cp-settings{display:grid;gap:12px;padding:16px 0}',
       '.cp-setting-note{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
+      '.cp-conflict{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--dsw-alias-border-l2);border-left:3px solid var(--dsw-alias-state-warning-primary,var(--dsw-alias-brand-primary));border-radius:8px;background:var(--dsw-alias-bg-layer-2)}',
+      '.cp-conflict__title{font-size:12px;line-height:18px;font-weight:600;color:var(--dsw-alias-label-primary)}',
+      '.cp-conflict__fix{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:16px;color:var(--dsw-alias-label-secondary);white-space:pre-wrap;word-break:break-word}',
       '.cp-settings :is(select,input,button.cp-save){box-sizing:border-box;min-height:32px;padding:4px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-fill-l3);color:var(--dsw-alias-label-primary);font:inherit}',
       '.cp-settings select{width:min(100%,19rem);color-scheme:light}.cp-settings input{width:5rem}',
       'body[data-ds-dark-theme] .cp-settings select{color-scheme:dark}',
@@ -80,6 +83,10 @@ window.__ModuleLoader__.load({
     const ENDPOINT = '/composer-prediction/v2'
     const SETTINGS_ENDPOINT = '/composer-prediction/settings'
     const MODELS_ENDPOINT = '/composer-prediction/models'
+    /** Codex UI owns this status route; it is absent unless that bundle is installed. */
+    const CODEX_UI_STATUS_ENDPOINT = '/api/michengai/dsh-codex-ui/composer'
+    /** The profile override that turns Codex UI's duplicate predictor off. */
+    const CODEX_UI_FIX = '- id: codex-ui-composer\n  config:\n    prediction: false'
     const SLOT = 'conversation.input.overlay'
 
     /** Wait for the settled UI before asking, so a fresh turn is fully committed. */
@@ -108,6 +115,8 @@ window.__ModuleLoader__.load({
         more: 'Alt+Down for the next suggestion',
         enabled: 'Composer predictions',
         description: 'Suggest your next message and continue drafts using model tokens. The switch applies to this device; the model and pause are saved to the active profile. Ctrl+Alt+Enter (⌘⌥⏎ on Mac) asks at once.',
+        conflictTitle: 'Another predictor is active',
+        conflictBody: 'Codex UI bundles an older copy of this plugin, so both ghosts compete for the composer and Tab can accept the wrong text. Turn off Inline prediction in Codex UI settings, or add this to your profile cordis.patch.yml and restart the Harness:',
         starSuite: 'Star the suite',
         starSuiteTitle: 'Star the Stijnus DSH plugin suite on GitHub',
         predictionModel: 'Prediction model',
@@ -131,6 +140,8 @@ window.__ModuleLoader__.load({
         more: '按 Alt+↓ 查看下一条建议',
         enabled: '输入预测',
         description: '预测下一条消息和续写草稿会消耗模型用量。开关仅对当前设备生效，模型和停顿时间保存到当前配置。Ctrl+Alt+Enter（Mac 为 ⌘⌥⏎）可立即请求。',
+        conflictTitle: '另一个输入预测已启用',
+        conflictBody: 'Codex UI 内置了本插件的旧副本，两个提示会争用输入框，Tab 可能采纳错误的文本。请在 Codex UI 设置中关闭“内联预测”，或在当前配置的 cordis.patch.yml 中加入以下内容并重启 Harness：',
         starSuite: '为插件套件点星',
         starSuiteTitle: '在 GitHub 上为 Stijnus 的 DSH 插件套件点星',
         predictionModel: '预测模型',
@@ -198,6 +209,38 @@ window.__ModuleLoader__.load({
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return await response.json()
     }
+    /**
+     * Codex UI ships its own copy of this predictor and registers a second ghost
+     * on the composer overlay. Probe its status route once per page load so the
+     * Settings section can point at the profile override instead of leaving the
+     * user with two competing suggestions.
+     */
+    let codexUiProbe = null
+    /** Codex UI has its own device switch; respect it instead of warning about a predictor already turned off. */
+    function codexUiDisabledByUser() {
+      try {
+        const mode = window.localStorage.getItem('codex-ui.composer.prediction')
+        return mode === 'off' || mode === 'false' || mode === '0'
+      } catch {
+        return false
+      }
+    }
+    function probeCodexUi() {
+      if (codexUiProbe !== null) return codexUiProbe
+      codexUiProbe = (async () => {
+        try {
+          const response = await fetch(CODEX_UI_STATUS_ENDPOINT)
+          if (!response.ok) return false
+          const value = await response.json()
+          return value !== null && typeof value === 'object' && value.prediction === true &&
+            value.enabled !== false && !codexUiDisabledByUser()
+        } catch {
+          // Codex UI is not installed, or the status route is unavailable.
+          return false
+        }
+      })()
+      return codexUiProbe
+    }
     async function loadSettings(signal) {
       if (savingSettings) return
       const revision = ++settingsRevision
@@ -220,6 +263,15 @@ window.__ModuleLoader__.load({
       const [delayInput, setDelayInput] = React.useState(null)
       const [status, setStatus] = React.useState('')
       const saving = React.useSyncExternalStore(subscribePreference, readSaving, readSaving)
+      const [codexConflict, setCodexConflict] = React.useState(false)
+      React.useEffect(() => {
+        if (!checked) return undefined
+        let cancelled = false
+        void probeCodexUi().then((conflict) => {
+          if (!cancelled && conflict) setCodexConflict(true)
+        })
+        return () => { cancelled = true }
+      }, [checked])
       React.useEffect(() => {
         if (settings !== null) void loadSettings()
       }, [])
@@ -276,6 +328,11 @@ window.__ModuleLoader__.load({
         h('div', { className: 'cp-setting-row' },
           h('div', null, t('enabled'), h('div', { className: 'cp-setting-note' }, t('description'))),
           h(Switch, { checked, label: t('enabled'), onChange: setEnabled }),
+        ),
+        codexConflict && checked && h('div', { className: 'cp-conflict', role: 'status' },
+          h('div', { className: 'cp-conflict__title' }, t('conflictTitle')),
+          h('div', { className: 'cp-setting-note' }, t('conflictBody')),
+          h('code', { className: 'cp-conflict__fix' }, CODEX_UI_FIX),
         ),
         current === null && h('div', { role: 'status' }, t('loading')),
         current === false && h('div', { className: 'cp-setting-row', role: 'status' }, t('loadFailed'),

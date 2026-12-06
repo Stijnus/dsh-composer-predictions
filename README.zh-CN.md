@@ -16,6 +16,18 @@ dsh plugin --profile web add dsh-composer-predictions
 
 在设置侧栏点击「个性化」下方的「输入预测」，可以开关预测、选择模型和调整草稿续写延迟。默认跟随当前会话模型，停止输入 1 秒后请求续写，延迟可设为 1–60 秒。开关在当前设备生效，点击「保存」会将模型和延迟写入当前 DSH 配置。
 
+## 与 Codex UI 共存
+
+`@michengai/dsh-codex-ui` 内置了一份本插件的旧副本（目前是 1.2.8 客户端），并会在 `conversation.input.overlay` 上再注册一个提示。两者同时启用时，提示会互相遮挡，`Tab` 可能采纳另一个插件的文本。请在当前配置中关闭 Codex UI 的副本，只保留一个预测器：
+
+```yaml
+- id: codex-ui-composer
+  config:
+    prediction: false
+```
+
+保存后重启 Harness。Codex UI 的主题、输入框和历史功能不受影响，只关闭它的内置预测。本插件的「输入预测」设置页检测到冲突时也会显示同样的修复方法。上游问题跟踪：[MichengAI/dsh-codex-ui#130](https://github.com/MichengAI/dsh-codex-ui/issues/130)。
+
 ## 功能
 
 - **下一条消息**：一轮结束后，空输入框流式给出下一条消息的草稿，Tab 接受。
