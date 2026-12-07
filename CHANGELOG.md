@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-07
+
+### Changed
+
+- Documentation only; no runtime change. The README's suite-index table no
+  longer lists this package's own row, so a published tarball cannot state a
+  version its own release contradicts. The six sibling entries, including
+  `dsh-skills-studio` 0.2.5, remain.
+
 ## [1.3.2] - 2026-12-07
 
 ### Changed
@@ -266,7 +275,8 @@ first registry version is `1.1.0`.)
 - Requires a Harness build that provides `conversation.input.overlay`,
   `ctx.llm`, and `sessions.deriveMessages()`.
 
-[Unreleased]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.2.10...v1.3.0
