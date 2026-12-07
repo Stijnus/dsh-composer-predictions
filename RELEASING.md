@@ -53,9 +53,9 @@ The tag push starts the workflow: it checks that the tag matches
 `market-index.json` is the suite's DSH format-1 index: a Discover tab can
 subscribe to it, and it lists this package plus the sibling plugins, one pinned
 version per entry. After npm confirms a release, bump **that package's** entry
-(not necessarily `plugins[0]`) — version and `publishTimestamp` in Unix seconds
-— and update the index table in [README.md](README.md#install) in the same
-commit:
+(not necessarily `plugins[0]`) — version and `publishTimestamp` in Unix seconds.
+Bumping a sibling's entry also updates its README row in the same commit; a
+release of this package changes the index alone.
 
 ```bash
 npm view <package> time --json                  # exact publish time
@@ -67,9 +67,8 @@ the installed copy to decide between **Installed**, **Update**, and not
 installed, so a stale entry hides an update and a premature one advertises
 nothing installable.
 
-The README table mirrors the file on `main`; a published tarball's copy is a
-snapshot from its own release, so that release's own row can trail the index by
-one entry.
+The table has no row for this package, so a tarball's README never states a
+version that the tarball itself contradicts.
 
 Commit and push the index update only after the published version is visible.
 Do not run manual publication concurrently with the workflow. If trusted
