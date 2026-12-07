@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-07
+
+### Changed
+
+- Documentation only; no runtime change. The README documents the suite market
+  index and the version each entry pins — including `dsh-skills-studio` 0.2.5 —
+  and lists Snippets and Skills Studio in the suite. `RELEASING.md` now
+  explains bumping the released package's own index entry instead of
+  `plugins[0]`.
+
 ## [1.3.1] - 2026-12-06
 
 ### Added
@@ -256,7 +266,8 @@ first registry version is `1.1.0`.)
 - Requires a Harness build that provides `conversation.input.overlay`,
   `ctx.llm`, and `sessions.deriveMessages()`.
 
-[Unreleased]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.2...HEAD
+[1.3.2]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.2.10...v1.3.0
 [1.2.10]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.2.9...v1.2.10
