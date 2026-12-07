@@ -67,6 +67,10 @@ the installed copy to decide between **Installed**, **Update**, and not
 installed, so a stale entry hides an update and a premature one advertises
 nothing installable.
 
+The README table mirrors the file on `main`; a published tarball's copy is a
+snapshot from its own release, so that release's own row can trail the index by
+one entry.
+
 Commit and push the index update only after the published version is visible.
 Do not run manual publication concurrently with the workflow. If trusted
 publishing is unavailable, publish locally first and push the tag after npm

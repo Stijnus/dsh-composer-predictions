@@ -107,7 +107,7 @@ and **Skills**:
 
 | Plugin | Version |
 | --- | --- |
-| `dsh-composer-predictions` | 1.3.1 |
+| `dsh-composer-predictions` | 1.3.2 |
 | `dsh-prompt-rewrite` | 0.2.5 |
 | `dsh-moodboard` | 0.3.1 |
 | `dsh-move-to-workspace` | 0.1.13 |
