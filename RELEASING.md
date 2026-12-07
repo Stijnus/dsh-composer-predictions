@@ -50,13 +50,22 @@ The tag push starts the workflow: it checks that the tag matches
 
 ## Market index
 
-`market-index.json` is a DSH format-1 market index that lists this package, so a
-Discover tab can show it. After npm confirms the new version, bump `plugins[0].versions[0]` (version and
-`publishTimestamp` in Unix seconds) in a follow-up commit:
+`market-index.json` is the suite's DSH format-1 index: a Discover tab can
+subscribe to it, and it lists this package plus the sibling plugins, one pinned
+version per entry. After npm confirms a release, bump **that package's** entry
+(not necessarily `plugins[0]`) — version and `publishTimestamp` in Unix seconds
+— and update the index table in [README.md](README.md#install) in the same
+commit:
 
 ```bash
-npm view dsh-composer-predictions time --json   # exact publish time
+npm view <package> time --json                  # exact publish time
+node -p "Math.floor(Date.parse('<ISO>')/1000)"  # unix seconds
 ```
+
+The entry must name a version npm actually serves. Discover compares it with
+the installed copy to decide between **Installed**, **Update**, and not
+installed, so a stale entry hides an update and a premature one advertises
+nothing installable.
 
 Commit and push the index update only after the published version is visible.
 Do not run manual publication concurrently with the workflow. If trusted

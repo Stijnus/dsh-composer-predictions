@@ -47,6 +47,6 @@ DeepSeek Harness `>=0.2.1-rc.3 <0.3.0-0`，Web profile（桌面版或 Web 界面
 - npm：<https://www.npmjs.com/package/dsh-composer-predictions>
 - 更新记录：[CHANGELOG.md](./CHANGELOG.md)
 
-<sub>同系列插件：[情绪板](https://github.com/Stijnus/dsh-moodboard) · [输入补全](https://github.com/Stijnus/dsh-composer-predictions) · [移动到工作区](https://github.com/Stijnus/dsh-move-to-workspace) · [工作区状态](https://github.com/Stijnus/dsh-workspace-status) · [提示词改写](https://github.com/Stijnus/dsh-prompt-optimizer)</sub>
+<sub>同系列插件：[情绪板](https://github.com/Stijnus/dsh-moodboard) · [输入补全](https://github.com/Stijnus/dsh-composer-predictions) · [移动到工作区](https://github.com/Stijnus/dsh-move-to-workspace) · [工作区状态](https://github.com/Stijnus/dsh-workspace-status) · [提示词改写](https://github.com/Stijnus/dsh-prompt-optimizer) · [快捷片段](https://github.com/Stijnus/dsh-composer-snippets) · [技能工作室](https://github.com/Stijnus/dsh-skills-studio)</sub>
 
 <sub>⭐ 如果它帮你省了一步，点个 star 能让更多 DSH 用户发现它。</sub>

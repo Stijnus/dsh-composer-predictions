@@ -39,7 +39,7 @@ dsh plugin --profile web add dsh-composer-predictions
 
 Restart the Harness (or refresh the Web UI). Ghost-text suggestions start appearing in the composer.
 
-<sub>More from this suite: [Moodboard](https://github.com/Stijnus/dsh-moodboard) · [Composer Predictions](https://github.com/Stijnus/dsh-composer-predictions) · [Move to Workspace](https://github.com/Stijnus/dsh-move-to-workspace) · [Workspace Status](https://github.com/Stijnus/dsh-workspace-status) · [Prompt Rewrite](https://github.com/Stijnus/dsh-prompt-optimizer)</sub>
+<sub>More from this suite: [Moodboard](https://github.com/Stijnus/dsh-moodboard) · [Composer Predictions](https://github.com/Stijnus/dsh-composer-predictions) · [Move to Workspace](https://github.com/Stijnus/dsh-move-to-workspace) · [Workspace Status](https://github.com/Stijnus/dsh-workspace-status) · [Prompt Rewrite](https://github.com/Stijnus/dsh-prompt-optimizer) · [Snippets](https://github.com/Stijnus/dsh-composer-snippets) · [Skills Studio](https://github.com/Stijnus/dsh-skills-studio)</sub>
 
 <sub>⭐ If this saves you a step, a star helps the next DSH user find it.</sub>
 
@@ -100,6 +100,20 @@ sources**):
 ```
 https://raw.githubusercontent.com/Stijnus/dsh-composer-predictions/main/market-index.json
 ```
+
+That index is the Stijnus suite index: the same Discover source lists the
+sibling plugins, one pinned version per entry, grouped as **UI & Experience**
+and **Skills**:
+
+| Plugin | Version |
+| --- | --- |
+| `dsh-composer-predictions` | 1.3.1 |
+| `dsh-prompt-rewrite` | 0.2.5 |
+| `dsh-moodboard` | 0.3.1 |
+| `dsh-move-to-workspace` | 0.1.13 |
+| `dsh-workspace-status` | 0.3.7 |
+| `dsh-composer-snippets` | 0.2.2 |
+| `dsh-skills-studio` | 0.2.5 |
 
 ## Use
 
