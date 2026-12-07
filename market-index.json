@@ -15,6 +15,12 @@
           "en": "UI & Experience",
           "zh": "界面与体验"
         }
+      },
+      "skills": {
+        "title": {
+          "en": "Skills",
+          "zh": "技能"
+        }
       }
     },
     "labels": {},
@@ -286,6 +292,48 @@
           },
           "engines": {
             "dsh": ">=0.2.1-rc.3 <0.3.0-0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dsh-skills-studio",
+      "title": {
+        "en": "Skills studio",
+        "zh": "技能工作室"
+      },
+      "description": {
+        "en": "A Skills page in Settings: every installed skill per discovery root, what the registry serves to agents, install and update from skill libraries, add and edit skills on disk, and blocked conflicting saves.",
+        "zh": "在设置里加一个“Skills”页：按发现根目录列出已安装技能、展示注册表实际提供的内容、从技能库安装与更新、直接编辑磁盘上的技能，并在保存冲突时拦截。"
+      },
+      "author": "stijnus",
+      "homepage": "https://github.com/Stijnus/dsh-skills-studio",
+      "repository": {
+        "url": "https://github.com/Stijnus/dsh-skills-studio"
+      },
+      "metadata": {
+        "category": "skills",
+        "keywords": [
+          "deepseek",
+          "harness",
+          "dsh",
+          "dsh-plugin",
+          "skills",
+          "settings",
+          "agent-skills",
+          "skill-manager"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.2.4",
+          "publishTimestamp": 1796681241,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-rc.5 <0.2.2-rc.1 || >=0.2.2-rc.1 <0.2.3-0"
           }
         }
       ]
