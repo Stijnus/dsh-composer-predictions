@@ -21,6 +21,12 @@
           "en": "Skills",
           "zh": "技能"
         }
+      },
+      "development": {
+        "title": {
+          "en": "Development",
+          "zh": "开发"
+        }
       }
     },
     "labels": {},
@@ -334,6 +340,51 @@
           },
           "engines": {
             "dsh": ">=0.2.1-rc.5 <0.2.2-rc.1 || >=0.2.2-rc.1 <0.2.3-0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dsh-rev-eng",
+      "title": {
+        "en": "Reverse engineer & Mac apps",
+        "zh": "逆向工程与 Mac 应用"
+      },
+      "description": {
+        "en": "Reverse engineer apps, binaries and bundles with REA, and build native macOS apps with BAMA, as one installable skill pack.",
+        "zh": "用 REA 逆向分析应用、二进制与打包产物，用 BAMA 构建原生 macOS 应用，一个可安装的技能包。"
+      },
+      "author": "stijnus",
+      "homepage": "https://github.com/Stijnus/dsh-rev-eng",
+      "repository": {
+        "url": "https://github.com/Stijnus/dsh-rev-eng"
+      },
+      "metadata": {
+        "category": "development",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "skills",
+          "reverse-engineering",
+          "binary-analysis",
+          "decompiler",
+          "macos",
+          "swiftui",
+          "rea",
+          "bama"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1796683670,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-rc.3 <0.3.0-0"
           }
         }
       ]
