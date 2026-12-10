@@ -113,7 +113,7 @@ and **Skills**:
 | `dsh-workspace-status` | 0.3.7 |
 | `dsh-composer-snippets` | 0.2.2 |
 | `dsh-skills-studio` | 0.2.5 |
-| `dsh-rev-eng` | 0.2.0 |
+| `dsh-rev-eng` | 0.2.1 |
 
 This package's own entry is left out on purpose: its version is the npm badge
 above, so no published README can contradict the release carrying it.
