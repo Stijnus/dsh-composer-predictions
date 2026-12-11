@@ -27,6 +27,12 @@
           "en": "Development",
           "zh": "开发"
         }
+      },
+      "models": {
+        "title": {
+          "en": "Models & Providers",
+          "zh": "模型与提供方"
+        }
       }
     },
     "labels": {},
@@ -407,6 +413,54 @@
           },
           "engines": {
             "dsh": ">=0.2.1-rc.3 <0.3.0-0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dsh-local-router",
+      "title": {
+        "en": "Local router",
+        "zh": "本地路由"
+      },
+      "description": {
+        "en": "Send compaction, session titles, or keyword-matched requests to a local model on Ollama, LM Studio, vLLM, or llama.cpp — and decide per rule whether a failed local attempt may fall back to the cloud or must fail closed. Counters persist across restarts, and Settings → Local router edits the rules without touching cordis.patch.yml.",
+        "zh": "把压缩、会话标题或命中关键词的请求发往 Ollama、LM Studio、vLLM、llama.cpp 上的本地模型，并逐规则决定本地失败后可以回退云端还是必须失败关闭。计数跨重启保留，设置 → 本地路由 可直接编辑规则，无需改动 cordis.patch.yml。"
+      },
+      "author": "stijnus",
+      "homepage": "https://github.com/Stijnus/dsh-local-router",
+      "repository": {
+        "url": "https://github.com/Stijnus/dsh-local-router"
+      },
+      "metadata": {
+        "category": "models",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "ollama",
+          "local-llm",
+          "model-routing",
+          "routing",
+          "fallback",
+          "local-models",
+          "openai-compatible",
+          "lm-studio",
+          "vllm",
+          "本地模型",
+          "模型路由"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797016197,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0-0"
           }
         }
       ]
