@@ -273,8 +273,8 @@
         "zh": "快捷片段"
       },
       "description": {
-        "en": "Save frequently used prompts, commands, and examples as Markdown snippets, then insert them into the composer from the / menu or a short /trigger. Nothing is sent until you submit, and snippet files live in ~/.dsh/snippets.",
-        "zh": "把常用的提示词、命令和示例保存为 Markdown 片段，通过 / 菜单或简短的 / 触发词插入输入框。插入只填充草稿，片段文件放在 ~/.dsh/snippets。"
+        "en": "Save frequently used prompts, commands, and examples as Markdown snippets, insert them from the / menu, and use the Ideas tab to turn the last 24 hours of prompts into new snippets and consolidation drafts. Insertion only fills the draft, and snippet files live in ~/.dsh/snippets.",
+        "zh": "把常用的提示词、命令和示例保存为 Markdown 片段，通过 / 菜单插入；在灵感页把最近 24 小时的提示词变成新片段和整合草稿。插入只填充草稿，片段文件放在 ~/.dsh/snippets。"
       },
       "author": "stijnus",
       "homepage": "https://github.com/Stijnus/dsh-composer-snippets",
@@ -299,8 +299,8 @@
       },
       "versions": [
         {
-          "version": "0.2.2",
-          "publishTimestamp": 1796552182,
+          "version": "0.3.0",
+          "publishTimestamp": 1797080089,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
