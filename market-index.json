@@ -467,6 +467,50 @@
           }
         }
       ]
+    },
+    {
+      "name": "dsh-ds-kanban",
+      "title": {
+        "en": "DS Kanban",
+        "zh": "DS 看板"
+      },
+      "description": {
+        "en": "Live Kanban operations board for DeepSeek Harness sessions: columns, goals, subagent trees, a catch-up rail for agents that finished elsewhere, filters, sorting and JSON/CSV export. A projection over the sessions Harness already owns, with no second task store and no model-facing tools.",
+        "zh": "DeepSeek Harness 会话的实时看板：列、目标、子 Agent 层级、跟进在其他会话中完成任务的 Agent、筛选、排序与 JSON/CSV 导出。只是对 Harness 已有会话的投影，没有第二套任务库，也不提供模型可见工具。"
+      },
+      "author": "stijnus",
+      "homepage": "https://github.com/Stijnus/dsh-ds-kanban",
+      "repository": {
+        "url": "https://github.com/Stijnus/dsh-ds-kanban"
+      },
+      "metadata": {
+        "category": "ui-experience",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "kanban",
+          "task-board",
+          "board",
+          "sessions",
+          "agents",
+          "看板",
+          "任务"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.4.0",
+          "publishTimestamp": 1797075254,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
+        }
+      ]
     }
   ]
 }
