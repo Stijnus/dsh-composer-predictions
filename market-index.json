@@ -178,19 +178,19 @@
       ]
     },
     {
-      "name": "dsh-move-to-workspace",
+      "name": "dsh-workspace-studio",
       "title": {
-        "en": "Move to Workspace",
-        "zh": "移动到工作区"
+        "en": "Workspace studio",
+        "zh": "工作区工作室"
       },
       "description": {
-        "en": "Move an existing conversation into another workspace, with a picker that can register a new workspace folder. The original is archived and restorable; it also organizes a whole folder of conversations at once.",
-        "zh": "将已有会话移动到其他工作区，并可在选择器中新建工作区文件夹。原会话会被归档且可恢复；也可一次整理一个文件夹下的所有会话。"
+        "en": "Organize the sidebar: collapsible workspace sections with an AI organizer, conversation moves, bulk organize and conversation delete.",
+        "zh": "整理侧边栏：可折叠工作区分区与 AI 整理器、会话移动、批量整理以及会话删除。"
       },
       "author": "stijnus",
-      "homepage": "https://github.com/Stijnus/dsh-move-to-workspace",
+      "homepage": "https://github.com/Stijnus/dsh-workspace-studio",
       "repository": {
-        "url": "https://github.com/Stijnus/dsh-move-to-workspace"
+        "url": "https://github.com/Stijnus/dsh-workspace-studio"
       },
       "metadata": {
         "category": "ui-experience",
@@ -199,6 +199,9 @@
           "dsh-plugin",
           "deepseek-harness",
           "workspace",
+          "sidebar",
+          "sections",
+          "organizer",
           "conversation",
           "session",
           "move"
@@ -206,14 +209,14 @@
       },
       "versions": [
         {
-          "version": "0.1.13",
-          "publishTimestamp": 1793180016,
+          "version": "0.3.2",
+          "publishTimestamp": 1797075063,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
           },
           "engines": {
-            "dsh": ">=0.2.1-rc.3 <0.3.0-0"
+            "dsh": ">=0.2.2-rc.5 <0.3.0-0"
           }
         }
       ]
