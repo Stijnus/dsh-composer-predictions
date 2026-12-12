@@ -111,7 +111,7 @@ and **Skills**:
 | `dsh-moodboard` | 0.3.1 |
 | `dsh-move-to-workspace` | 0.1.13 |
 | `dsh-workspace-status` | 0.3.7 |
-| `dsh-composer-snippets` | 0.2.2 |
+| `dsh-composer-snippets` | 0.3.0 |
 | `dsh-skills-studio` | 0.2.5 |
 | `dsh-rev-eng` | 0.2.2 |
 
