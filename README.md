@@ -76,8 +76,8 @@ to apply the model and delay to the active Harness profile.
 
 ## Install
 
-Requires Harness `>=0.2.1-rc.3 <0.4.0-0`; desktop and web are tested on
-`0.2.1-rc.3`. Predictions use the same authenticated owner access as the app.
+Requires Harness `>=0.3.0-rc.1 <0.4.0-0`; desktop and web are tested on
+`0.3.0-rc.1`. Predictions use the same authenticated owner access as the app.
 
 In the **DeepSeek Harness desktop app or Web GUI**: **Plugins → Install**, then enter
 
