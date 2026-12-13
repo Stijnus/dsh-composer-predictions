@@ -74,14 +74,14 @@
       },
       "versions": [
         {
-          "version": "1.3.3",
-          "publishTimestamp": 1796683272,
+          "version": "1.3.4",
+          "publishTimestamp": 1797157229,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
           },
           "engines": {
-            "dsh": ">=0.2.1-rc.3 <0.3.0-0"
+            "dsh": ">=0.3.0-rc.1 <0.4.0-0"
           }
         }
       ]
@@ -460,6 +460,28 @@
           },
           "engines": {
             "dsh": ">=0.2.1-rc.3 <0.3.0-0"
+          }
+        },
+        {
+          "version": "0.2.3",
+          "publishTimestamp": 1797152465,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-rc.3 <0.4.0-0"
+          }
+        },
+        {
+          "version": "0.2.4",
+          "publishTimestamp": 1797157192,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-rc.3 <0.4.0-0"
           }
         }
       ]
