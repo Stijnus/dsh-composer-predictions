@@ -6,21 +6,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-13
+
 ### Fixed
 
-- Predictions work again on DeepSeek Harness 0.3.0-rc.1. That release split the
-  credential verifier out of `ctx.connection` into its own
-  `connection.authentication` service, and `connection.admit()` now resolves the
-  verifier through it. The Host half injected only `connection`, so every
-  prediction request failed the inject guard with
-  `cannot get property "connection.authentication" without inject`: the
-  streaming endpoint answered `500`, and the settings endpoint answered `400`,
-  which the Client silently turned into "no suggestions". The plugin now injects
-  `connection.authentication` as well.
+- Predictions work again on DeepSeek Harness 0.3.0-rc.1, which moved the
+  credential verifier into its own `connection.authentication` service.
+  `connection.admit()` resolves the verifier through that service, so the Host
+  half must inject it; without the inject every prediction request failed with
+  `cannot get property "connection.authentication" without inject`, the
+  streaming endpoint answered `500`, and the settings endpoint answered `400`.
 
 ### Changed
 
-- `engines.dsh` now requires `>=0.3.0-rc.1`, because the added hard dependency on
+- `engines.dsh` now requires `>=0.3.0-rc.1`, because
   `connection.authentication` does not exist on earlier Hosts.
 
 ## [1.3.3] - 2026-12-07
