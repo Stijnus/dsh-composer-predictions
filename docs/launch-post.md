@@ -27,7 +27,7 @@ Install:
 dsh plugin --profile web add dsh-composer-predictions
 ```
 
-Requires DeepSeek Harness `>=0.2.1-rc.3 <0.3.0-0` on the Web profile. MIT,
+Requires DeepSeek Harness `>=0.2.1-rc.3 <0.4.0-0` on the Web profile. MIT,
 SLSA provenance on npm.
 
 **Limits, honestly:** suggestions consume tokens on the session's route, so they
@@ -55,7 +55,7 @@ https://www.npmjs.com/package/dsh-composer-predictions
 dsh plugin --profile web add dsh-composer-predictions
 ```
 
-要求 DeepSeek Harness `>=0.2.1-rc.3 <0.3.0-0`，Web profile。MIT 许可，npm 带
+要求 DeepSeek Harness `>=0.2.1-rc.3 <0.4.0-0`，Web profile。MIT 许可，npm 带
 SLSA provenance。
 
 **老实说限制：** 建议本身要消耗当前路由的 token，不是免费的；它只预测，不改写你的
