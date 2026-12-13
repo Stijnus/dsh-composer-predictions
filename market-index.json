@@ -494,6 +494,17 @@
           "engines": {
             "dsh": ">=0.2.1-rc.3 <0.4.0-0"
           }
+        },
+        {
+          "version": "0.2.5",
+          "publishTimestamp": 1797157990,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": ">=0.2.1-rc.3 <0.4.0-0"
+          }
         }
       ]
     },
