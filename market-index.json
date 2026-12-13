@@ -478,14 +478,14 @@
       },
       "versions": [
         {
-          "version": "0.4.3",
-          "publishTimestamp": 1797079326,
+          "version": "0.4.4",
+          "publishTimestamp": 1797185366,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
           },
           "engines": {
-            "dsh": ">=0.2.2-rc.5 <0.3.0"
+            "dsh": ">=0.2.2-rc.5 <0.4.0-0"
           }
         }
       ]

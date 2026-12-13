@@ -114,7 +114,7 @@ and **Skills**:
 | `dsh-workspace-studio` | 0.3.10 |
 | `dsh-skills-studio` | 0.2.8 |
 | `dsh-rev-eng` | 0.2.5 |
-| `dsh-ds-kanban` | 0.4.3 |
+| `dsh-ds-kanban` | 0.4.4 |
 | `dsh-local-router` | 0.1.3 |
 
 This package's own entry is left out on purpose: its version is the npm badge
