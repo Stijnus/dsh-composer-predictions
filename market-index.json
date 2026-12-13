@@ -209,14 +209,14 @@
       },
       "versions": [
         {
-          "version": "0.3.2",
-          "publishTimestamp": 1797075063,
+          "version": "0.3.4",
+          "publishTimestamp": 1797157491,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
           },
           "engines": {
-            "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+            "dsh": ">=0.2.2-rc.5 <0.4.0-0"
           }
         }
       ]
