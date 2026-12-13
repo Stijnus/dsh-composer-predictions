@@ -14,7 +14,10 @@
 
 export const name = 'composer-predictions'
 
-export const inject = ['connection', 'llm', 'sessions', 'webServer']
+// `connection.admit()` resolves its credential verifier through the
+// `connection.authentication` sub-service, so a Host that splits the two (DSH
+// 0.3.0 and later) requires the caller to inject both names.
+export const inject = ['connection', 'connection.authentication', 'llm', 'sessions', 'webServer']
 
 /** Same-origin endpoint the Client half posts to (JSON, kept for compatibility). */
 const ENDPOINT = '/composer-prediction'
