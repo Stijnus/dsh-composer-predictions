@@ -107,13 +107,15 @@ and **Skills**:
 
 | Plugin | Version |
 | --- | --- |
-| `dsh-prompt-rewrite` | 0.2.5 |
-| `dsh-moodboard` | 0.3.1 |
-| `dsh-move-to-workspace` | 0.1.13 |
-| `dsh-workspace-status` | 0.3.7 |
-| `dsh-composer-snippets` | 0.3.0 |
-| `dsh-skills-studio` | 0.2.5 |
+| `dsh-prompt-rewrite` | 0.2.10 |
+| `dsh-composer-snippets` | 0.3.3 |
+| `dsh-moodboard` | 0.4.6 |
+| `dsh-workspace-status` | 0.4.4 |
+| `dsh-workspace-studio` | 0.3.10 |
+| `dsh-skills-studio` | 0.2.8 |
 | `dsh-rev-eng` | 0.2.5 |
+| `dsh-ds-kanban` | 0.4.3 |
+| `dsh-local-router` | 0.1.3 |
 
 This package's own entry is left out on purpose: its version is the npm badge
 above, so no published README can contradict the release carrying it.
