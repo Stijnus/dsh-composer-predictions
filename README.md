@@ -187,10 +187,11 @@ CLI 用户可运行 `dsh plugin --profile web add dsh-composer-predictions`，
   line height, and scroll position.
 - While a ghost is on screen the composer's own placeholder is hidden
   (`[data-composer-card]:has([data-composer-prediction]) [data-composer-placeholder]`).
-  The ghost sits exactly where the placeholder sits and paints with
-  `--dsw-specific-input-major`, which a theme is free to make translucent;
-  without this rule the placeholder shows through the suggestion and the two
-  texts superimpose.
+  The ghost has a transparent background, so the active theme's own composer
+  surface shows through instead of a token the theme may not repaint. The rule
+  is what keeps the placeholder from showing through the suggestion and the two
+  texts superimposing. Both ghosts stack at `z-index: 3`, above theme wrappers
+  such as dsh-claude-style's `[data-input-scroll]` layer at `z-index: 2`.
 - Nothing is written to the Session log, and predictions are not counted as
   conversation turns.
 

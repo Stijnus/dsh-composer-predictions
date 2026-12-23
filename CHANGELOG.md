@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The empty-composer next-message ghost no longer disappears under
+  dsh-claude-style: both ghosts now stack at `z-index: 3`, above the theme's
+  `[data-input-scroll]` wrapper at `z-index: 2` ([#12](https://github.com/Stijnus/dsh-composer-predictions/issues/12)).
+- The ghost background is transparent instead of
+  `--dsw-specific-input-major`, so the active theme's composer surface shows
+  through and the suggestion no longer paints a differently coloured box in
+  dark themes or under skins ([#10](https://github.com/Stijnus/dsh-composer-predictions/issues/10)).
+
 ## [1.3.4] - 2026-12-13
 
 ### Fixed

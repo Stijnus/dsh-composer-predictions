@@ -196,6 +196,16 @@ test('a visible ghost hides the host placeholder it is painted over', async () =
   )
 })
 
+test('both ghosts stack above themed input layers and paint on the theme surface', async () => {
+  for (const draft of ['', 'Can you also']) {
+    const ghost = (await mount({ draft })).tree.children[1]
+    const mode = draft === '' ? 'next' : 'continue'
+    assert.equal(ghost.props['data-composer-prediction'], mode)
+    assert.equal(ghost.props.style.zIndex, 3, `${mode} ghost sits above the theme's z-index 2 input wrapper`)
+    assert.equal(ghost.props.style.background, 'transparent', `${mode} ghost does not paint its own surface`)
+  }
+})
+
 test('a changed prediction model re-arms the next-message request, the first settings load does not', async () => {
   const view = await mount({ draft: '', predict: () => Response.json({ suggestions: [] }) })
   for (const effect of view.effects) effect()

@@ -368,11 +368,12 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * The ghost is painted exactly on top of the composer's placeholder, and its
-     * background is `--dsw-specific-input-major`. A theme is free to make that
-     * token translucent (dream-skin sets it to about 7% alpha), and then the
-     * placeholder bleeds through the suggestion and the two texts weave
-     * together. The host's placeholder gives way instead of the ghost.
+     * The ghost is painted exactly on top of the composer's placeholder with a
+     * transparent background, so whatever surface the active theme paints behind
+     * it shows through. The theme cannot be relied on to repaint
+     * `--dsw-specific-input-major` to match; a translucent token (dream-skin) or
+     * a mismatched dark surface would otherwise show behind the suggestion. The
+     * host's placeholder gives way instead of the ghost.
      */
     const GHOST_CSS = '[data-composer-card]:has([data-composer-prediction]) [data-composer-placeholder]{visibility:hidden !important}'
 
@@ -388,12 +389,14 @@ window.__ModuleLoader__.load({
       fontSize: 'inherit',
       lineHeight: 'inherit',
       color: 'var(--dsw-alias-label-caption)',
-      background: 'var(--dsw-specific-input-major)',
+      background: 'transparent',
       overflow: 'hidden',
       whiteSpace: 'nowrap',
       pointerEvents: 'none',
       userSelect: 'none',
-      zIndex: 2,
+      // Above theme wrappers such as dsh-claude-style's opaque
+      // `[data-input-scroll]` layer, which also sits at z-index 2.
+      zIndex: 3,
     }
 
     /** The continuation ghost hugs its text and sits where the caret is. */
@@ -402,7 +405,6 @@ window.__ModuleLoader__.load({
       gap: '6px',
       padding: '0 4px',
       borderRadius: '4px',
-      zIndex: 3,
     }
 
     const TEXT_STYLE = {
