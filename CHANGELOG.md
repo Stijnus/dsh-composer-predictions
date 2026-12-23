@@ -6,6 +6,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.5] - 2026-12-23
+
 ### Fixed
 
 - The empty-composer next-message ghost no longer disappears under
@@ -301,7 +303,9 @@ first registry version is `1.1.0`.)
 - Requires a Harness build that provides `conversation.input.overlay`,
   `ctx.llm`, and `sessions.deriveMessages()`.
 
-[Unreleased]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.3...HEAD
+[Unreleased]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.5...HEAD
+[1.3.5]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.4...v1.3.5
+[1.3.4]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.3...v1.3.4
 [1.3.3]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.0...v1.3.1
