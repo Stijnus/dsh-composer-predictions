@@ -120,12 +120,13 @@ with those observations if needed. `0.0.0-stage` remains deprecated.
 
 ## Desktop and web upgrade checks
 
-The compatibility range starts at the tested Harness `0.2.1-rc.3` and excludes
-`0.3.0`. Re-test before widening it. The client uses `conversation.input.overlay`,
-`settings.section`, the public input actions, and resident composer DOM
-(`[data-composer-card]`, contenteditable, caret geometry). Host auth uses the
-required `connection.admit()` service and only accepts owner peers. A Harness
-upgrade can change these contracts even within a preview series.
+The compatibility range starts at the tested Harness `0.4.0-rc.1` and excludes
+`0.3.x`; users on 0.3 stay on 1.3.5. Re-test before widening it. The client uses
+`conversation.input.overlay`, `settings.section`, the public input actions, and
+resident composer DOM (`[data-composer-card]`, contenteditable, caret geometry).
+Host auth uses the required `connection:authentication` sub-service key and
+`connection.admit()`, and only accepts owner peers. A Harness upgrade can change
+these contracts even within a preview series.
 
 Before tagging, run the tests and install the exact packed tarball in an empty
 profile. In both the desktop app and authenticated web GUI, check next-message

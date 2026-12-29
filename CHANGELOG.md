@@ -6,6 +6,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.6] - 2026-12-29
+
+### Fixed
+
+- Install and activation on DeepSeek Harness 0.4.0-rc.1: `engines.dsh` now
+  accepts `>=0.4.0-rc.1 <0.5.0-0` instead of rejecting every 0.4 release
+  ([#13](https://github.com/Stijnus/dsh-composer-predictions/issues/13)).
+- The Host injects the renamed `connection:authentication` sub-service key.
+  Cordis 0.4 associated service keys use `:` instead of `.`, so the old key
+  would stop working once the compatibility normalization is removed.
+
+### Changed
+
+- Verified against the 0.4.0-rc.1 upgrade guides and runtime: the
+  `conversation.input.overlay` slot and its props, the composer DOM markers
+  (`[data-composer-card]`, editor, placeholder), and `ctx.llm.prepareCall` are
+  unchanged, so both prediction modes and ghost anchoring keep working.
+- Requires Harness `>=0.4.0-rc.1`; users still on 0.3.x stay on 1.3.5.
+
 ## [1.3.5] - 2026-12-23
 
 ### Fixed
@@ -303,7 +322,8 @@ first registry version is `1.1.0`.)
 - Requires a Harness build that provides `conversation.input.overlay`,
   `ctx.llm`, and `sessions.deriveMessages()`.
 
-[Unreleased]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.5...HEAD
+[Unreleased]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.6...HEAD
+[1.3.6]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.5...v1.3.6
 [1.3.5]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.4...v1.3.5
 [1.3.4]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.3...v1.3.4
 [1.3.3]: https://github.com/Stijnus/dsh-composer-predictions/compare/v1.3.2...v1.3.3
