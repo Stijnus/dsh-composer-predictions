@@ -2,6 +2,12 @@ name: test
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'market-index.json'
+      - 'README.md'
+      - 'RELEASING.md'
+      - 'CHANGELOG.md'
+      - 'docs/**'
   pull_request:
 permissions:
   contents: read
