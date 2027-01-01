@@ -74,8 +74,8 @@
       },
       "versions": [
         {
-          "version": "1.3.7",
-          "publishTimestamp": 1798817883,
+          "version": "1.3.8",
+          "publishTimestamp": 1798821021,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
@@ -117,8 +117,8 @@
       },
       "versions": [
         {
-          "version": "0.2.12",
-          "publishTimestamp": 1798817933,
+          "version": "0.2.13",
+          "publishTimestamp": 1798821199,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
@@ -165,8 +165,8 @@
       },
       "versions": [
         {
-          "version": "0.4.9",
-          "publishTimestamp": 1798817897,
+          "version": "0.4.10",
+          "publishTimestamp": 1798821010,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
@@ -209,8 +209,8 @@
       },
       "versions": [
         {
-          "version": "0.3.15",
-          "publishTimestamp": 1798817983,
+          "version": "0.3.16",
+          "publishTimestamp": 1798821087,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
@@ -254,8 +254,8 @@
       },
       "versions": [
         {
-          "version": "0.5.3",
-          "publishTimestamp": 1798818068,
+          "version": "0.5.4",
+          "publishTimestamp": 1798820995,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
@@ -299,8 +299,8 @@
       },
       "versions": [
         {
-          "version": "0.3.6",
-          "publishTimestamp": 1798817919,
+          "version": "0.3.7",
+          "publishTimestamp": 1798820976,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
@@ -341,8 +341,8 @@
       },
       "versions": [
         {
-          "version": "0.3.1",
-          "publishTimestamp": 1798817940,
+          "version": "0.3.2",
+          "publishTimestamp": 1798820994,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
@@ -386,8 +386,8 @@
       },
       "versions": [
         {
-          "version": "0.2.7",
-          "publishTimestamp": 1798817935,
+          "version": "0.2.8",
+          "publishTimestamp": 1798821078,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
@@ -478,8 +478,8 @@
       },
       "versions": [
         {
-          "version": "0.4.8",
-          "publishTimestamp": 1798817969,
+          "version": "0.4.9",
+          "publishTimestamp": 1798821022,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"
@@ -522,8 +522,8 @@
       },
       "versions": [
         {
-          "version": "0.1.5",
-          "publishTimestamp": 1798818004,
+          "version": "0.1.6",
+          "publishTimestamp": 1798821088,
           "source": {
             "type": "npm",
             "registry": "https://registry.npmjs.org/"

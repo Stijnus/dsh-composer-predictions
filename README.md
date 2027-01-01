@@ -120,14 +120,14 @@ and **Skills**:
 
 | Plugin | Version |
 | --- | --- |
-| `dsh-prompt-rewrite` | 0.2.12 |
-| `dsh-composer-snippets` | 0.3.6 |
-| `dsh-moodboard` | 0.4.9 |
-| `dsh-workspace-status` | 0.5.3 |
-| `dsh-workspace-studio` | 0.3.15 |
-| `dsh-skills-studio` | 0.3.1 |
-| `dsh-rev-eng` | 0.2.7 |
-| `dsh-ds-kanban` | 0.4.8 |
+| `dsh-prompt-rewrite` | 0.2.13 |
+| `dsh-composer-snippets` | 0.3.7 |
+| `dsh-moodboard` | 0.4.10 |
+| `dsh-workspace-status` | 0.5.4 |
+| `dsh-workspace-studio` | 0.3.16 |
+| `dsh-skills-studio` | 0.3.2 |
+| `dsh-rev-eng` | 0.2.8 |
+| `dsh-ds-kanban` | 0.4.9 |
 | `dsh-local-router` | 0.1.5 |
 | `dsh-update-watch` | 0.4.4 |
 
