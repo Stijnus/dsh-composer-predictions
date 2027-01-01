@@ -129,7 +129,7 @@ and **Skills**:
 | `dsh-rev-eng` | 0.2.8 |
 | `dsh-ds-kanban` | 0.4.9 |
 | `dsh-local-router` | 0.1.5 |
-| `dsh-update-watch` | 0.4.4 |
+| `dsh-update-watch` | 0.4.5 |
 
 This package's own entry is left out on purpose: its version is the npm badge
 above, so no published README can contradict the release carrying it.
