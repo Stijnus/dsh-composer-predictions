@@ -5,6 +5,7 @@ on:
     paths-ignore:
       - 'market-index.json'
       - 'README.md'
+      - 'README.zh-CN.md'
       - 'RELEASING.md'
       - 'CHANGELOG.md'
       - 'docs/**'
