@@ -120,16 +120,16 @@ and **Skills**:
 
 | Plugin | Version |
 | --- | --- |
-| `dsh-prompt-rewrite` | 0.2.10 |
-| `dsh-composer-snippets` | 0.3.3 |
-| `dsh-moodboard` | 0.4.6 |
-| `dsh-workspace-status` | 0.4.4 |
-| `dsh-workspace-studio` | 0.3.14 |
-| `dsh-skills-studio` | 0.2.8 |
-| `dsh-rev-eng` | 0.2.5 |
-| `dsh-ds-kanban` | 0.4.4 |
-| `dsh-local-router` | 0.1.3 |
-| `dsh-update-watch` | 0.4.1 |
+| `dsh-prompt-rewrite` | 0.2.12 |
+| `dsh-composer-snippets` | 0.3.6 |
+| `dsh-moodboard` | 0.4.9 |
+| `dsh-workspace-status` | 0.5.3 |
+| `dsh-workspace-studio` | 0.3.15 |
+| `dsh-skills-studio` | 0.3.1 |
+| `dsh-rev-eng` | 0.2.7 |
+| `dsh-ds-kanban` | 0.4.8 |
+| `dsh-local-router` | 0.1.5 |
+| `dsh-update-watch` | 0.4.4 |
 
 This package's own entry is left out on purpose: its version is the npm badge
 above, so no published README can contradict the release carrying it.
