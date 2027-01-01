@@ -116,6 +116,7 @@ and **Skills**:
 | `dsh-rev-eng` | 0.2.5 |
 | `dsh-ds-kanban` | 0.4.4 |
 | `dsh-local-router` | 0.1.3 |
+| `dsh-update-watch` | 0.4.0 |
 
 This package's own entry is left out on purpose: its version is the npm badge
 above, so no published README can contradict the release carrying it.
@@ -311,6 +312,7 @@ Install any of these the same way: `dsh plugin add <name>`.
 | [`dsh-moodboard`](https://github.com/Stijnus/dsh-moodboard) | Visual reference boards and pinned style guides the agent reads before it generates or restyles UI. |
 | [`dsh-ds-kanban`](https://github.com/Stijnus/dsh-ds-kanban) | A live Kanban board over the sessions, goals and subagents Harness already tracks. |
 | [`dsh-local-router`](https://github.com/Stijnus/dsh-local-router) | Local-first provider routing: cloud by default, a local model only when a rule matches. |
+| [`dsh-update-watch`](https://github.com/Stijnus/dsh-update-watch) | Background update checks for installed plugins: floating notice, Update all, progress, build-script approval and a Desktop DeepSeek Harness updater mirror. |
 
 ## License
 

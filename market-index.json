@@ -533,6 +533,51 @@
           }
         }
       ]
+    },
+    {
+      "name": "dsh-update-watch",
+      "title": {
+        "en": "Update Watch",
+        "zh": "更新监视"
+      },
+      "description": {
+        "en": "Background update checks for installed DeepSeek Harness npm plugins: floating notice with Update and Update all, live progress, build-script approval, persisted dismissals, a small update indicator, notification settings and a Desktop DeepSeek Harness updater mirror.",
+        "zh": "后台检查已安装 DeepSeek Harness npm 插件的更新：浮动提示、单个/全部更新、实时进度、构建脚本授权、持久忽略、小更新图标、通知设置，以及桌面端 DeepSeek Harness 更新器镜像。"
+      },
+      "author": "stijnus",
+      "homepage": "https://github.com/Stijnus/dsh-update-watch",
+      "repository": {
+        "url": "https://github.com/Stijnus/dsh-update-watch"
+      },
+      "metadata": {
+        "category": "ui-experience",
+        "keywords": [
+          "dsh",
+          "dsh-plugin",
+          "deepseek-harness",
+          "updates",
+          "plugin-updates",
+          "notifications",
+          "update-notifier",
+          "sidebar",
+          "desktop",
+          "更新",
+          "通知"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.4.0",
+          "publishTimestamp": 1798802172,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": ">=0.4.0-rc.1 <0.5.0-0"
+          }
+        }
+      ]
     }
   ]
 }
