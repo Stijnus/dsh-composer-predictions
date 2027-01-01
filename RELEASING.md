@@ -1,9 +1,22 @@
 # Releasing
 
-Releases start by pushing a tag; `.github/workflows/release.yml` tests the
-commit and publishes it to npm with a provenance attestation. This workflow
-does not create the GitHub release or update the Discover index. Complete the
-publication checklist below after npm confirms the version.
+> **Shared release pipeline (current).** `.github/workflows/release.yml` is a
+> thin caller of the reusable workflow in
+> [`Stijnus/dsh-plugin-workflows`](https://github.com/Stijnus/dsh-plugin-workflows).
+> A `v*` tag validates the tag, installs, typechecks/builds/tests, publishes to
+> npm with provenance, creates the GitHub Release with the exact npm tarball and
+> SHA-256, records the publish time in `market-index.json` (this repository and
+> the suite index) and purges jsDelivr. **The market-index update is automatic**
+> — no manual edit or commit is needed after npm confirms the version.
+> `workflow_dispatch` is a dry run; set `sync_index=true` to refresh the indexes
+> for an already published version. Trusted-publishing setup and the release
+> steps below remain valid unless they mention a separate `github-release.yml`
+> or a manual market-index update.
+
+Releases start by pushing a tag. The shared pipeline tests the commit,
+publishes it to npm with a provenance attestation, creates the GitHub Release,
+and records the version in the suite market index after npm confirms it. The
+remaining manual steps are listed under "Finish publication" below.
 
 Trusted publishing was configured and validated on 2026-10-25 by the successful
 GitHub Actions publication of 1.2.1 with npm provenance. Future new version tags
@@ -52,28 +65,16 @@ The tag push starts the workflow: it checks that the tag matches
 
 `market-index.json` is the suite's DSH format-1 index: a Discover tab can
 subscribe to it, and it lists this package plus the sibling plugins, one pinned
-version per entry. After npm confirms a release, bump **that package's** entry
-(not necessarily `plugins[0]`) — version and `publishTimestamp` in Unix seconds.
-Bumping a sibling's entry also updates its README row in the same commit; a
-release of this package changes the index alone.
+version per entry. The shared release workflow records this package's entry
+(version, exact npm `publishTimestamp` in Unix seconds, `source` and
+`engines.dsh`) after npm confirms the version, and purges the jsDelivr copy.
+Do not edit it by hand; if the index step fails after a successful publish, run
+the release workflow manually with `sync_index=true`.
 
-```bash
-npm view <package> time --json                  # exact publish time
-node -p "Math.floor(Date.parse('<ISO>')/1000)"  # unix seconds
-```
-
-The entry must name a version npm actually serves. Discover compares it with
+The entry always names a version npm actually serves. Discover compares it with
 the installed copy to decide between **Installed**, **Update**, and not
-installed, so a stale entry hides an update and a premature one advertises
-nothing installable.
-
-The table has no row for this package, so a tarball's README never states a
-version that the tarball itself contradicts.
-
-Commit and push the index update only after the published version is visible.
-Do not run manual publication concurrently with the workflow. If trusted
-publishing is unavailable, publish locally first and push the tag after npm
-confirms it; the workflow verifies the existing package and skips republishing.
+installed. For a sibling plugin's manual recovery, bump only that package's
+entry and commit as `market: record the <version> publish time`.
 
 Index URL: https://raw.githubusercontent.com/Stijnus/dsh-composer-predictions/main/market-index.json
 
@@ -90,11 +91,12 @@ tarball to the workflow run.
 ## Finish publication
 
 1. Wait for the tag's release workflow and npm version verification to succeed.
-2. Download the exact public npm tarball, verify its registry integrity and files
-   against the tag, and attach it to a GitHub release for that existing tag.
-   Describe metadata-only releases as such; do not imply they fix search ranking.
-3. Update the market index version, actual publish timestamp and `engines` from
-   npm metadata. Commit and push the index and confirm the public raw URL.
+2. The shared workflow creates the GitHub Release, downloads and verifies the
+   exact public npm tarball, attaches it with a `.sha256` file, and records the
+   checksum in the notes. Describe metadata-only releases as such; do not imply
+   they fix search ranking.
+3. The shared workflow updates the market index from npm metadata and purges the
+   public raw URL; no manual index commit is needed.
 4. Keep README installation commands unversioned and release links pointed at
    `releases/latest`, so they follow the current release without another npm patch.
 5. Update the existing official Discussion and pending directory submission's
