@@ -6,6 +6,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.3.7] - 2027-01-01
+
+### Added
+
+- **My Plugins → Composer predictions → Settings** now shows the same switch,
+  model picker, and typing-pause form as Settings → Composer predictions.
+- **Latest release** in the plugin page's right-hand **Version information**
+  rail (below the native Current version, Code source and Package name facts)
+  compares the installed version with the latest npm release, shows the
+  latest version and the time of the last check, links to a newer GitHub
+  release, and has **Check again**. It stays beside the settings form instead
+  of scrolling below it; the card is mounted into the rail with a React
+  portal because DSH exposes no slot inside that rail. The Host route
+  `GET /composer-prediction/version` reads the npm
+  registry (with npm's mainland mirror as fallback), caches a successful
+  answer for five minutes, and reports unpublished and unreachable states
+  instead of failing the page. `?refresh=1` bypasses the cache.
+
 ## [1.3.6] - 2026-12-29
 
 ### Fixed

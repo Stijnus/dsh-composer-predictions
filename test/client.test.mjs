@@ -37,6 +37,7 @@ test('client half registers the composer overlay and settings sidebar section', 
   const module = definition.factory((id) => {
     if (id === 'react') return react
     if (id === '@deepseek-ai/dsh-client-ui-primitives') return { Switch: 'switch' }
+    if (id === 'react-dom') return { createPortal: () => null }
     throw new Error(`unexpected require: ${id}`)
   })
 
@@ -82,8 +83,17 @@ test('client half registers the composer overlay and settings sidebar section', 
     }
   }
 
-  assert.equal(registered.length, 2)
+  assert.equal(registered.length, 4)
   assert.deepEqual(injected.filter(name => name.startsWith('settings.')), ['settings.section'])
+  assert.deepEqual(injected.filter(name => name.startsWith('plugins.')), ['plugins.bundle.config', 'plugins.bundle.settings'])
+  const bundleConfig = registered.find(entry => entry.spec.name === 'plugins.bundle.config')
+  assert.ok(bundleConfig)
+  assert.equal(bundleConfig.spec.key, 'dsh-composer-predictions')
+  assert.equal(typeof bundleConfig.component, 'function')
+  const bundleSettings = registered.find(entry => entry.spec.name === 'plugins.bundle.settings')
+  assert.ok(bundleSettings)
+  assert.equal(bundleSettings.spec.id, 'composer-predictions-version')
+  assert.equal(typeof bundleSettings.component, 'function')
   const sidebar = registered.find(entry => entry.spec.name === 'settings.section')
   assert.ok(sidebar)
   assert.equal(sidebar.spec.id, 'composer-predictions')

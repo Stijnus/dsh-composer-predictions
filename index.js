@@ -12,6 +12,9 @@
  * activity; nothing is written back to the Session.
  */
 
+import { readFileSync } from 'node:fs'
+import { createVersionProbe } from './lib/version-check.js'
+
 export const name = 'composer-predictions'
 
 // `connection.admit()` resolves its credential verifier through the
@@ -26,6 +29,10 @@ const ENDPOINT = '/composer-prediction'
 const STREAM_ENDPOINT = '/composer-prediction/v2'
 const SETTINGS_ENDPOINT = '/composer-prediction/settings'
 const MODELS_ENDPOINT = '/composer-prediction/models'
+const VERSION_ENDPOINT = '/composer-prediction/version'
+const PACKAGE_NAME = 'dsh-composer-predictions'
+const REPOSITORY_URL = 'https://github.com/Stijnus/dsh-composer-predictions'
+const packageJson = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 const DEFAULT_DELAY_SECONDS = 1
 
 function validDelay(value) {
@@ -135,6 +142,17 @@ export function apply(ctx, config) {
     path: MODELS_ENDPOINT,
     handler: (request, response) => serveModels(ctx, request, response),
   }))
+
+  const versionProbe = createVersionProbe({
+    name: PACKAGE_NAME,
+    current: packageJson.version,
+    repository: REPOSITORY_URL,
+  })
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'exact',
+    path: VERSION_ENDPOINT,
+    handler: (request, response) => serveVersion(ctx, versionProbe, request, response),
+  }))
 }
 
 function predictionSettings({ delaySeconds, provider, model }) {
@@ -208,6 +226,33 @@ async function serveModels(ctx, request, response) {
   }
   const groups = catalog.flatMap((item) => item.status === 'fulfilled' && item.value.models.length ? [item.value] : [])
   return respond(response, 200, groups)
+}
+
+/**
+ * Report the latest npm release beside the running version for a linked copy.
+ * The probe caches a successful answer for five minutes; `?refresh=1` (Check
+ * again) asks the registry again. Registry failures become a status value so
+ * the Plugins page can show a retryable message instead of an HTTP error.
+ */
+async function serveVersion(ctx, probe, request, response) {
+  const rejection = ownerRejection(ctx, request)
+  if (rejection) return respond(response, rejection.status, { reason: rejection.error })
+  if (request.method !== 'GET') return respond(response, 405, { reason: 'method-not-allowed' })
+  const url = new URL(request.url ?? VERSION_ENDPOINT, 'http://localhost')
+  try {
+    return respond(response, 200, await probe(url.searchParams.get('refresh') === '1'))
+  } catch {
+    return respond(response, 200, {
+      name: PACKAGE_NAME,
+      current: packageJson.version,
+      latest: null,
+      status: 'unreachable',
+      registry: null,
+      npmUrl: `https://www.npmjs.com/package/${PACKAGE_NAME}`,
+      releaseUrl: `${REPOSITORY_URL}/releases/latest`,
+      checkedAt: Date.now(),
+    })
+  }
 }
 
 function resolveOptions(config) {

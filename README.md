@@ -74,6 +74,19 @@ model, select it from the picker. Draft continuation starts after a one-second
 typing pause by default. Choose a delay from 1 to 60 seconds and click **Save**
 to apply the model and delay to the active Harness profile.
 
+On **My Plugins → Composer predictions → Settings**, the same switch, model
+picker, and typing-pause form is available from the plugin page itself. In
+the right-hand **Version information** rail, below the native Current
+version, Code source, and Package name block, a **Latest release** card
+compares the installed version with the latest npm release and offers
+**Check again**, so it stays beside the settings instead of scrolling below
+the form. When a newer release exists it shows the version and a link to its
+GitHub release. A copy installed with `link:`
+or from a local checkout is never replaced by that check, so update the
+checkout or install the new release from npm. The Host asks the npm registry
+and caches a successful answer for five minutes; **Check again** asks again
+immediately.
+
 ## Install
 
 Requires Harness `>=0.4.0-rc.1 <0.5.0-0`; desktop and web are tested on
