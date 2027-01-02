@@ -6,6 +6,22 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Settings → Input prediction** exposes the context budget and truncation:
+  max context characters, max history messages, and the truncation mode
+  (head + tail or head only), plus an Advanced settings section holding the
+  head/tail character counts, max suggestion tokens, candidate count, tool
+  activity notes and request timeout. Restore defaults resets the whole form.
+- A trimmed conversation message carries an ellipsis line stating the original
+  character count and the omitted count, so the model sees the size of the cut.
+
+### Changed
+
+- Over-budget messages are trimmed by the chosen mode instead of keeping only
+  their ending; slice boundaries snap to grapheme clusters so emoji and
+  combining sequences never split. Defaults are unchanged.
+
 ## [1.3.8] - 2027-01-01
 
 ### Fixed

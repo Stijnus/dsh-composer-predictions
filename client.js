@@ -51,6 +51,9 @@ window.__ModuleLoader__.load({
       '}',
       '@supports not (appearance:base-select){.cp-settings :is(option,optgroup){background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}}',
       '.cp-settings :is(select,input,button.cp-save):focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
+      '.cp-adv{display:grid;gap:12px;border:.5px solid var(--dsw-alias-border-l2);border-radius:8px;padding:10px 12px}',
+      '.cp-adv>summary{cursor:pointer;font-size:13px;font-weight:600;line-height:20px;color:var(--dsw-alias-label-primary)}',
+      '.cp-adv>summary:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}',
       '.cp-save:disabled{opacity:.5}.cp-save:not(:disabled){cursor:pointer}',
     ].join('')
 
@@ -127,6 +130,28 @@ window.__ModuleLoader__.load({
         unavailableModel: 'Unavailable model',
         delay: 'Typing pause (seconds)',
         delayNote: 'Applies to draft continuation. Enter 1–60 seconds.',
+        maxChars: 'Max context characters',
+        maxCharsNote: 'Total budget for the whole conversation tail, not a per-message cap: messages are charged from the newest backwards until the budget runs out; a message that exceeds the remainder is trimmed by the chosen truncation mode and older messages are left out. Larger values carry more context and raise token use and prediction latency; smaller values answer faster with a shorter view. Allowed 500–40000.',
+        maxMessages: 'Max history messages',
+        maxMessagesNote: 'How many of the most recent messages enter the budget at all; the character budget then trims them newest-first. Allowed 2–40.',
+        truncation: 'Truncation',
+        truncationNote: 'Applied to a message that exceeds the remaining budget: head + tail keeps its opening and its ending joined by an ellipsis, head only keeps the opening. Either way that message is the last one kept.',
+        truncHeadTail: 'Head + tail',
+        truncHead: 'Head only',
+        resetDefaults: 'Restore defaults',
+        advanced: 'Advanced settings',
+        headChars: 'Head characters',
+        headCharsNote: 'Opening characters kept when an over-budget message is trimmed in head + tail mode; empty or 0 is automatic (half of the remaining budget). Also caps the opening in head-only mode. Allowed 0–20000.',
+        tailChars: 'Tail characters',
+        tailCharsNote: 'Ending characters kept in head + tail mode; empty or 0 is automatic (the remaining budget after the head and the ellipsis). Unused in head-only mode. Allowed 0–20000.',
+        maxOutputTokens: 'Max suggestion tokens',
+        maxOutputTokensNote: 'Length cap per suggestion; larger values are fuller but slower and costlier. Allowed 16–4096, default 220.',
+        maxSuggestions: 'Candidate count',
+        maxSuggestionsNote: 'How many candidates one request returns. Allowed 1–5, default 3.',
+        maxToolNotes: 'Tool activity notes',
+        maxToolNotesNote: 'Recent tool calls attached to the context. Allowed 0–20, default 6.',
+        timeoutMs: 'Request timeout (ms)',
+        timeoutMsNote: 'Per-request prediction timeout. Allowed 1000–120000, default 20000.',
         loading: 'Loading prediction settings…',
         loadFailed: 'Prediction settings could not be loaded.',
         modelsFailed: 'Model list could not be loaded.',
@@ -135,7 +160,7 @@ window.__ModuleLoader__.load({
         saving: 'Saving…',
         saved: 'Saved',
         saveFailed: 'Could not save. Check your selection and try again.',
-        summary: 'Suggestion model, typing pause, and version status.',
+        summary: 'Suggestion model, context budget, typing pause, and version status.',
         versionTitle: 'Version information',
         versionRailTitle: 'Latest release',
         versionCheck: 'Check again',
@@ -172,6 +197,28 @@ window.__ModuleLoader__.load({
         unavailableModel: '模型当前不可用',
         delay: '输入停顿（秒）',
         delayNote: '适用于草稿续写，可设为 1–60 秒。',
+        maxChars: '最大上下文字符数',
+        maxCharsNote: '整段对话尾部的总预算，不是按单条消息计算：组装时从最新消息往旧消息逐条扣减，扣完为止；超出剩余预算的那条按所选截断方式裁剪，更早的消息不再进入上下文。调大携带更多上下文，token 消耗与预测延迟随之增加；调小响应更快但上下文更碎。可设 500–40000。',
+        maxMessages: '最大历史消息数',
+        maxMessagesNote: '进入预算计算的最近消息条数上限，先按条数取尾部，再按字符预算从新到旧裁剪。可设 2–40。',
+        truncation: '截断方式',
+        truncationNote: '当某条消息超出剩余预算时如何裁剪该条：截取头尾保留它的开头与结尾、中间以省略号连接；仅从头取只保留开头。无论哪种，该条都是最后被保留的一条。',
+        truncHeadTail: '截取头尾',
+        truncHead: '仅从头取',
+        resetDefaults: '恢复默认',
+        advanced: '高级设置',
+        headChars: '头字符数',
+        headCharsNote: '截取头尾时保留的开头字符数；留空或 0 为自动（剩余预算的一半）。仅从头取时同样限制开头长度。可设 0–20000。',
+        tailChars: '尾字符数',
+        tailCharsNote: '截取头尾时保留的结尾字符数；留空或 0 为自动（剩余预算减去头与省略号）。仅从头取时不使用。可设 0–20000。',
+        maxOutputTokens: '建议最大 token 数',
+        maxOutputTokensNote: '每条建议的长度上限，调大更完整但更慢更贵。可设 16–4096，默认 220。',
+        maxSuggestions: '候选建议条数',
+        maxSuggestionsNote: '一次请求返回的候选上限。可设 1–5，默认 3。',
+        maxToolNotes: '工具活动条数',
+        maxToolNotesNote: '上下文附带的最近工具调用记录条数。可设 0–20，默认 6。',
+        timeoutMs: '请求超时（毫秒）',
+        timeoutMsNote: '单次预测请求的超时。可设 1000–120000，默认 20000。',
         loading: '正在加载输入预测设置…',
         loadFailed: '无法加载输入预测设置。',
         modelsFailed: '无法加载模型列表。',
@@ -180,7 +227,7 @@ window.__ModuleLoader__.load({
         saving: '正在保存…',
         saved: '已保存',
         saveFailed: '保存失败。请检查所选模型和停顿时间后重试。',
-        summary: '补全模型、停顿时间与版本状态。',
+        summary: '补全模型、上下文预算与版本状态。',
         versionTitle: '版本信息',
         versionRailTitle: '最新发布',
         versionCheck: '重新检查',
@@ -304,6 +351,15 @@ window.__ModuleLoader__.load({
       const [catalogAttempt, retryCatalog] = React.useReducer((count) => count + 1, 0)
       const [selectedModel, setSelectedModel] = React.useState(null)
       const [delayInput, setDelayInput] = React.useState(null)
+      const [charsInput, setCharsInput] = React.useState(null)
+      const [messagesInput, setMessagesInput] = React.useState(null)
+      const [truncationPick, setTruncationPick] = React.useState(null)
+      const [headInput, setHeadInput] = React.useState(null)
+      const [tailInput, setTailInput] = React.useState(null)
+      const [outTokensInput, setOutTokensInput] = React.useState(null)
+      const [suggInput, setSuggInput] = React.useState(null)
+      const [toolNotesInput, setToolNotesInput] = React.useState(null)
+      const [timeoutInput, setTimeoutInput] = React.useState(null)
       const [status, setStatus] = React.useState('')
       const saving = React.useSyncExternalStore(subscribePreference, readSaving, readSaving)
       const [codexConflict, setCodexConflict] = React.useState(false)
@@ -332,17 +388,56 @@ window.__ModuleLoader__.load({
       const route = selectedModel ?? savedModel
       const delay = delayInput ?? String(current?.delaySeconds ?? '')
       const seconds = Number(delay)
-      const dirty = showFields && (route !== savedModel || seconds !== current.delaySeconds)
+      const chars = charsInput ?? String(current?.maxChars ?? '')
+      const messages = messagesInput ?? String(current?.maxMessages ?? '')
+      const truncation = truncationPick ?? current?.truncation ?? 'head-tail'
+      const head = headInput ?? (current?.headChars ? String(current.headChars) : '')
+      const tail = tailInput ?? (current?.tailChars ? String(current.tailChars) : '')
+      const outTokens = outTokensInput ?? String(current?.maxOutputTokens ?? '')
+      const suggestions = suggInput ?? String(current?.maxSuggestions ?? '')
+      const toolNotes = toolNotesInput ?? String(current?.maxToolNotes ?? '')
+      const timeout = timeoutInput ?? String(current?.timeoutMs ?? '')
+      const charsNum = Number(chars)
+      const messagesNum = Number(messages)
+      const headNum = head === '' ? 0 : Number(head)
+      const tailNum = tail === '' ? 0 : Number(tail)
+      const outNum = Number(outTokens)
+      const suggNum = Number(suggestions)
+      const notesNum = Number(toolNotes)
+      const timeoutNum = Number(timeout)
+      const dirty = showFields && (route !== savedModel || seconds !== current.delaySeconds ||
+        charsNum !== current.maxChars || messagesNum !== current.maxMessages || truncation !== current.truncation ||
+        headNum !== current.headChars || tailNum !== current.tailChars ||
+        outNum !== current.maxOutputTokens || suggNum !== current.maxSuggestions ||
+        notesNum !== current.maxToolNotes || timeoutNum !== current.timeoutMs)
       const validDelay = Number.isInteger(seconds) && seconds >= 1 && seconds <= 60
+      const validChars = Number.isInteger(charsNum) && charsNum >= 500 && charsNum <= 40_000
+      const validMessages = Number.isInteger(messagesNum) && messagesNum >= 2 && messagesNum <= 40
+      const validSizes = Number.isInteger(headNum) && headNum >= 0 && headNum <= 20_000 &&
+        Number.isInteger(tailNum) && tailNum >= 0 && tailNum <= 20_000
+      const validAdvanced = Number.isInteger(outNum) && outNum >= 16 && outNum <= 4_096 &&
+        Number.isInteger(suggNum) && suggNum >= 1 && suggNum <= 5 &&
+        Number.isInteger(notesNum) && notesNum >= 0 && notesNum <= 20 &&
+        Number.isInteger(timeoutNum) && timeoutNum >= 1_000 && timeoutNum <= 120_000
+      const valid = validDelay && validChars && validMessages && validSizes && validAdvanced
       const groups = Array.isArray(catalog) ? catalog : []
       const savedModelListed = groups.some((group) => group.models.some((model) =>
         modelKey({ provider: group.id, model: model.id }) === savedModel))
 
       async function save(event) {
         event.preventDefault()
-        if (!dirty || savingSettings || !validDelay) return
+        if (!dirty || savingSettings || !valid) return
         const changes = {}
         if (seconds !== current.delaySeconds) changes.delaySeconds = seconds
+        if (charsNum !== current.maxChars) changes.maxChars = charsNum
+        if (messagesNum !== current.maxMessages) changes.maxMessages = messagesNum
+        if (truncation !== current.truncation) changes.truncation = truncation
+        if (headNum !== current.headChars) changes.headChars = headNum
+        if (tailNum !== current.tailChars) changes.tailChars = tailNum
+        if (outNum !== current.maxOutputTokens) changes.maxOutputTokens = outNum
+        if (suggNum !== current.maxSuggestions) changes.maxSuggestions = suggNum
+        if (notesNum !== current.maxToolNotes) changes.maxToolNotes = notesNum
+        if (timeoutNum !== current.timeoutMs) changes.timeoutMs = timeoutNum
         if (route !== savedModel) {
           const [provider, model] = JSON.parse(route)
           Object.assign(changes, { provider, model })
@@ -358,12 +453,37 @@ window.__ModuleLoader__.load({
           try { window.localStorage.setItem(SETTINGS_CHANGED_KEY, String(Date.now())) } catch { /* Other windows refresh on focus. */ }
           setSelectedModel(null)
           setDelayInput(null)
+          setCharsInput(null)
+          setMessagesInput(null)
+          setTruncationPick(null)
+          setHeadInput(null)
+          setTailInput(null)
+          setOutTokensInput(null)
+          setSuggInput(null)
+          setToolNotesInput(null)
+          setTimeoutInput(null)
           setStatus('saved')
         } catch {
           setStatus('saveFailed')
         } finally {
           setSaving(false)
         }
+      }
+
+      function resetDefaults(event) {
+        event.preventDefault()
+        setSelectedModel(null)
+        setDelayInput(String(DEFAULT_DELAY_SECONDS))
+        setCharsInput('8000')
+        setMessagesInput('10')
+        setTruncationPick('head-tail')
+        setHeadInput('')
+        setTailInput('')
+        setOutTokensInput('220')
+        setSuggInput('3')
+        setToolNotesInput('6')
+        setTimeoutInput('20000')
+        setStatus('')
       }
 
       return h('div', { className: 'cp-settings' },
@@ -399,9 +519,62 @@ window.__ModuleLoader__.load({
             h('input', { type: 'number', min: 1, max: 60, step: 1, required: true, value: delay, disabled: saving,
               onChange: (event) => { setDelayInput(event.target.value); setStatus('') } }),
           ),
+          h('label', { className: 'cp-setting-row' },
+            h('span', null, t('maxChars'), h('span', { className: 'cp-setting-note', style: { display: 'block' } }, t('maxCharsNote'))),
+            h('input', { type: 'number', min: 500, max: 40000, step: 100, required: true, value: chars, disabled: saving,
+              onChange: (event) => { setCharsInput(event.target.value); setStatus('') } }),
+          ),
+          h('label', { className: 'cp-setting-row' },
+            h('span', null, t('maxMessages'), h('span', { className: 'cp-setting-note', style: { display: 'block' } }, t('maxMessagesNote'))),
+            h('input', { type: 'number', min: 2, max: 40, step: 1, required: true, value: messages, disabled: saving,
+              onChange: (event) => { setMessagesInput(event.target.value); setStatus('') } }),
+          ),
+          h('label', { className: 'cp-setting-row' },
+            h('span', null, t('truncation'), h('span', { className: 'cp-setting-note', style: { display: 'block' } }, t('truncationNote'))),
+            h('select', { value: truncation, disabled: saving, onChange: (event) => { setTruncationPick(event.target.value); setStatus('') } },
+              h('option', { value: 'head-tail' }, t('truncHeadTail')),
+              h('option', { value: 'head' }, t('truncHead')),
+            ),
+          ),
+          h('details', { className: 'cp-adv' },
+            h('summary', null, t('advanced')),
+          h('label', { className: 'cp-setting-row' },
+            h('span', null, t('headChars'), h('span', { className: 'cp-setting-note', style: { display: 'block' } }, t('headCharsNote'))),
+            h('input', { type: 'number', min: 0, max: 20000, step: 100, value: head, disabled: saving,
+              onChange: (event) => { setHeadInput(event.target.value); setStatus('') } }),
+          ),
+          h('label', { className: 'cp-setting-row' },
+            h('span', null, t('tailChars'), h('span', { className: 'cp-setting-note', style: { display: 'block' } }, t('tailCharsNote'))),
+            h('input', { type: 'number', min: 0, max: 20000, step: 100, value: tail, disabled: saving,
+              onChange: (event) => { setTailInput(event.target.value); setStatus('') } }),
+          ),
+          h('label', { className: 'cp-setting-row' },
+            h('span', null, t('maxOutputTokens'), h('span', { className: 'cp-setting-note', style: { display: 'block' } }, t('maxOutputTokensNote'))),
+            h('input', { type: 'number', min: 16, max: 4096, step: 1, required: true, value: outTokens, disabled: saving,
+              onChange: (event) => { setOutTokensInput(event.target.value); setStatus('') } }),
+          ),
+          h('label', { className: 'cp-setting-row' },
+            h('span', null, t('maxSuggestions'), h('span', { className: 'cp-setting-note', style: { display: 'block' } }, t('maxSuggestionsNote'))),
+            h('input', { type: 'number', min: 1, max: 5, step: 1, required: true, value: suggestions, disabled: saving,
+              onChange: (event) => { setSuggInput(event.target.value); setStatus('') } }),
+          ),
+          h('label', { className: 'cp-setting-row' },
+            h('span', null, t('maxToolNotes'), h('span', { className: 'cp-setting-note', style: { display: 'block' } }, t('maxToolNotesNote'))),
+            h('input', { type: 'number', min: 0, max: 20, step: 1, required: true, value: toolNotes, disabled: saving,
+              onChange: (event) => { setToolNotesInput(event.target.value); setStatus('') } }),
+          ),
+          h('label', { className: 'cp-setting-row' },
+            h('span', null, t('timeoutMs'), h('span', { className: 'cp-setting-note', style: { display: 'block' } }, t('timeoutMsNote'))),
+            h('input', { type: 'number', min: 1000, max: 120000, step: 1000, required: true, value: timeout, disabled: saving,
+              onChange: (event) => { setTimeoutInput(event.target.value); setStatus('') } }),
+          ),
+          ),
           h('div', { className: 'cp-setting-row' },
             h('div', { role: 'status', className: 'cp-setting-note' }, status && t(status)),
-            h('button', { type: 'submit', className: 'cp-save', disabled: !dirty || !validDelay || saving }, t('save')),
+            h('div', { style: { display: 'flex', gap: 8 } },
+              h('button', { type: 'button', className: 'cp-save', disabled: saving, onClick: resetDefaults }, t('resetDefaults')),
+              h('button', { type: 'submit', className: 'cp-save', disabled: !dirty || !valid || saving }, t('save')),
+            ),
           ),
         ),
         h('a', { href: STAR_SUITE_URL, target: '_blank', rel: 'noopener noreferrer', title: t('starSuiteTitle'),

@@ -5,6 +5,11 @@ import { apply } from '../index.js'
 
 const settingsPath = '/composer-prediction/settings'
 const savedModel = { provider: 'alternate', model: 'quick' }
+const SETTINGS_DEFAULTS = {
+  maxChars: 8000, maxMessages: 10, truncation: 'head-tail', headChars: 0, tailChars: 0,
+  maxOutputTokens: 220, maxSuggestions: 3, maxToolNotes: 6, timeoutMs: 20_000,
+}
+const settingsOf = (overrides) => ({ provider: '', model: '', delaySeconds: 1, ...SETTINGS_DEFAULTS, ...overrides })
 
 async function launch(t, initial = {}, { owner = true, editorFails = false, reapplies = true } = {}) {
   const routes = new Map()
@@ -66,7 +71,7 @@ test('reads a one-second default and lists available model groups without exposi
   const { request } = await launch(t)
   const preferences = await request(settingsPath)
   assert.equal(preferences.status, 200)
-  assert.deepEqual(await preferences.json(), { delaySeconds: 1, provider: '', model: '' })
+  assert.deepEqual(await preferences.json(), settingsOf())
   const models = await request('/composer-prediction/models')
   assert.equal(models.status, 200)
   assert.deepEqual(await models.json(), [{ id: 'alternate', name: 'Alternate', models: [{ id: 'quick', name: 'Quick' }] }])
@@ -79,19 +84,36 @@ test('saves the selected model and delay, preserves other config, and routes pre
   const changed = { ...savedModel, delaySeconds: 10 }
   const saved = await request(settingsPath, changed)
   assert.equal(saved.status, 200)
-  assert.deepEqual(await saved.json(), changed)
-  assert.deepEqual(await (await request(settingsPath)).json(), changed)
+  const expected = settingsOf({ ...changed, maxOutputTokens: 300 })
+  assert.deepEqual(await saved.json(), expected)
+  assert.deepEqual(await (await request(settingsPath)).json(), expected)
   assert.equal(readConfig().maxOutputTokens, 300)
   const prediction = await (await predict()).json()
   assert.deepEqual(prediction.suggestions, ['add a short example'])
   assert.equal((await request(settingsPath, { provider: '', model: '' })).status, 200)
-  assert.deepEqual(await (await request(settingsPath)).json(), { provider: '', model: '', delaySeconds: 10 })
+  assert.deepEqual(await (await request(settingsPath)).json(), settingsOf({ provider: '', model: '', delaySeconds: 10, maxOutputTokens: 300 }))
   const following = await predict('Could you ')
   assert.equal(following.status, 200)
   assert.deepEqual((await following.json()).suggestions, ['add a short example'])
   assert.deepEqual(calls.map(({ provider, model }) => ({ provider, model })), [
     { provider: 'main', model: 'default' }, savedModel, { provider: 'main', model: 'default' },
   ])
+})
+
+test('saves the context budget and truncation knobs and rejects out-of-range values', async (t) => {
+  const { request, readConfig } = await launch(t)
+  const changed = {
+    maxChars: 12_000, maxMessages: 24, truncation: 'head', headChars: 300, tailChars: 100,
+    maxOutputTokens: 400, maxSuggestions: 5, maxToolNotes: 2, timeoutMs: 30_000,
+  }
+  const saved = await request(settingsPath, changed)
+  assert.equal(saved.status, 200)
+  assert.deepEqual(await saved.json(), settingsOf(changed))
+  assert.deepEqual(await (await request(settingsPath)).json(), settingsOf(changed))
+  for (const invalid of [{ maxChars: 100 }, { maxMessages: 1 }, { truncation: 'bogus' }, { headChars: -1 }, { tailChars: 20_001 }, { maxOutputTokens: 8 }, { maxSuggestions: 6 }, { maxToolNotes: 21 }, { timeoutMs: 999 }]) {
+    assert.equal((await request(settingsPath, invalid)).status, 400)
+  }
+  assert.deepEqual(readConfig(), changed)
 })
 
 test('following the conversation uses the new route for the same draft after a model switch', async (t) => {
@@ -141,8 +163,9 @@ test('saved settings take effect even when the Harness does not re-apply the plu
   const changed = { ...savedModel, delaySeconds: 12 }
   const saved = await request(settingsPath, changed)
   assert.equal(saved.status, 200)
-  assert.deepEqual(await saved.json(), changed)
-  assert.deepEqual(await (await request(settingsPath)).json(), changed)
+  const expected = settingsOf({ ...changed, maxOutputTokens: 300 })
+  assert.deepEqual(await saved.json(), expected)
+  assert.deepEqual(await (await request(settingsPath)).json(), expected)
   const prediction = await request('/composer-prediction', { sessionId: 'session', mode: 'continue', draft: 'Please ' })
   assert.equal(prediction.status, 200)
   assert.deepEqual(calls.map(({ provider, model, maxTokens }) => ({ provider, model, maxTokens })), [

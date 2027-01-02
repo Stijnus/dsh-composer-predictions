@@ -63,9 +63,15 @@ const DEFAULTS = {
   maxChars: 8_000,
   maxSuggestions: 3,
   maxToolNotes: 6,
+  truncation: 'head-tail',
+  headChars: 0,
+  tailChars: 0,
 }
 
 const REASONING_EFFORTS = new Set(['off', 'low', 'high', 'max'])
+
+/** How an over-budget message is trimmed: keep both ends, or the opening only. */
+const TRUNCATIONS = new Set(['head-tail', 'head'])
 
 /** Closing task line of each prompt; the model sometimes echoes it. */
 const NEXT_CUE = "Predict the user's next message."
@@ -166,8 +172,8 @@ export function apply(ctx, config) {
   }))
 }
 
-function predictionSettings({ delaySeconds, provider, model }) {
-  return { delaySeconds, provider, model }
+function predictionSettings({ delaySeconds, provider, model, maxChars, maxMessages, truncation, headChars, tailChars, maxOutputTokens, maxSuggestions, maxToolNotes, timeoutMs }) {
+  return { delaySeconds, provider, model, maxChars, maxMessages, truncation, headChars, tailChars, maxOutputTokens, maxSuggestions, maxToolNotes, timeoutMs }
 }
 
 async function serveSettings(ctx, options, request, response) {
@@ -185,6 +191,42 @@ async function serveSettings(ctx, options, request, response) {
   if (Object.hasOwn(body, 'delaySeconds')) {
     if (!validDelay(body.delaySeconds)) return respond(response, 400, { reason: 'invalid-delay' })
     changes.delaySeconds = body.delaySeconds
+  }
+  if (Object.hasOwn(body, 'maxChars')) {
+    if (!Number.isInteger(body.maxChars) || body.maxChars < 500 || body.maxChars > 40_000) return respond(response, 400, { reason: 'invalid-chars' })
+    changes.maxChars = body.maxChars
+  }
+  if (Object.hasOwn(body, 'maxMessages')) {
+    if (!Number.isInteger(body.maxMessages) || body.maxMessages < 2 || body.maxMessages > 40) return respond(response, 400, { reason: 'invalid-messages' })
+    changes.maxMessages = body.maxMessages
+  }
+  if (Object.hasOwn(body, 'truncation')) {
+    if (!TRUNCATIONS.has(body.truncation)) return respond(response, 400, { reason: 'invalid-truncation' })
+    changes.truncation = body.truncation
+  }
+  if (Object.hasOwn(body, 'headChars')) {
+    if (!Number.isInteger(body.headChars) || body.headChars < 0 || body.headChars > 20_000) return respond(response, 400, { reason: 'invalid-head-chars' })
+    changes.headChars = body.headChars
+  }
+  if (Object.hasOwn(body, 'tailChars')) {
+    if (!Number.isInteger(body.tailChars) || body.tailChars < 0 || body.tailChars > 20_000) return respond(response, 400, { reason: 'invalid-tail-chars' })
+    changes.tailChars = body.tailChars
+  }
+  if (Object.hasOwn(body, 'maxOutputTokens')) {
+    if (!Number.isInteger(body.maxOutputTokens) || body.maxOutputTokens < 16 || body.maxOutputTokens > 4_096) return respond(response, 400, { reason: 'invalid-output-tokens' })
+    changes.maxOutputTokens = body.maxOutputTokens
+  }
+  if (Object.hasOwn(body, 'maxSuggestions')) {
+    if (!Number.isInteger(body.maxSuggestions) || body.maxSuggestions < 1 || body.maxSuggestions > 5) return respond(response, 400, { reason: 'invalid-suggestions' })
+    changes.maxSuggestions = body.maxSuggestions
+  }
+  if (Object.hasOwn(body, 'maxToolNotes')) {
+    if (!Number.isInteger(body.maxToolNotes) || body.maxToolNotes < 0 || body.maxToolNotes > 20) return respond(response, 400, { reason: 'invalid-tool-notes' })
+    changes.maxToolNotes = body.maxToolNotes
+  }
+  if (Object.hasOwn(body, 'timeoutMs')) {
+    if (!Number.isInteger(body.timeoutMs) || body.timeoutMs < 1_000 || body.timeoutMs > 120_000) return respond(response, 400, { reason: 'invalid-timeout' })
+    changes.timeoutMs = body.timeoutMs
   }
   if (Object.hasOwn(body, 'provider') || Object.hasOwn(body, 'model')) {
     const { provider, model } = body
@@ -281,6 +323,9 @@ function resolveOptions(config) {
     maxChars: option('maxChars', 500, 40_000),
     maxSuggestions: option('maxSuggestions', 1, 5),
     maxToolNotes: option('maxToolNotes', 0, 20),
+    truncation: typeof source.truncation === 'string' && TRUNCATIONS.has(source.truncation) ? source.truncation : DEFAULTS.truncation,
+    headChars: option('headChars', 0, 20_000),
+    tailChars: option('tailChars', 0, 20_000),
     delaySeconds: validDelay(source.delaySeconds) ? source.delaySeconds : DEFAULT_DELAY_SECONDS,
     // A route override is a pair; half a pair is ignored and the Session route wins.
     provider: provider !== '' && model !== '' ? provider : '',
@@ -411,7 +456,7 @@ async function planRequest(ctx, request, response) {
   if (session === undefined) return { status: 200, error: 'session-not-live' }
 
   const mode = body?.mode === 'continue' ? 'continue' : 'next'
-  const draft = mode === 'continue' && typeof body?.draft === 'string' ? body.draft.slice(-MAX_DRAFT_CHARS) : ''
+  const draft = mode === 'continue' && typeof body?.draft === 'string' ? body.draft.slice(clipStart(body.draft, MAX_DRAFT_CHARS)) : ''
   if (mode === 'continue' && draft.trim() === '') return { status: 200, error: 'no-draft' }
 
   const seq = Number(session.seq)
@@ -610,7 +655,7 @@ function buildPrompt(session, options, mode, draft) {
     if (message.role === 'user' || message.role === 'assistant') {
       const text = plainText(blocks)
       if (text !== '') {
-        picked.push({ role: message.role, text: clip(text, 1_500) })
+        picked.push({ role: message.role, text: clip(text, 1_500), raw: text.length })
       }
       if (message.role === 'assistant' && options.maxToolNotes > 0) {
         for (const block of blocks) {
@@ -652,11 +697,29 @@ function buildPrompt(session, options, mode, draft) {
   for (let index = tail.length - 1; index >= 0; index -= 1) {
     const message = tail[index]
     if (message.text.length > budget) {
-      if (budget > 200) kept.unshift({ role: message.role, text: `…${message.text.slice(-budget)}` })
+      if (budget > 200) {
+        let head = options.truncation === 'head' ? budget : Math.floor(budget / 2)
+        let tailLen = options.truncation === 'head' ? 0 : budget - head - 1
+        if (options.headChars > 0) head = Math.min(options.headChars, head)
+        if (options.tailChars > 0) tailLen = Math.min(options.tailChars, tailLen)
+        const total = message.raw ?? message.text.length
+        const headEnd = clipEnd(message.text, head)
+        const tailStart = clipStart(message.text, tailLen)
+        const keptHead = Math.min(headEnd, tailStart)
+        const keptTail = total - tailStart
+        const omitted = total - keptHead - keptTail
+        const mark = `…(original ${total} chars, omitted ${omitted})`
+        kept.unshift({
+          role: message.role,
+          text: tailLen > 0
+            ? `${message.text.slice(0, keptHead)}${mark}${message.text.slice(tailStart)}`
+            : `${message.text.slice(0, keptHead)}${mark}`,
+        })
+      }
       break
     }
     budget -= message.text.length
-    kept.unshift(message)
+    kept.unshift({ role: message.role, text: message.text })
   }
 
   const lines = ['Conversation tail (oldest first):', JSON.stringify(kept)]
@@ -687,8 +750,35 @@ function plainText(blocks) {
     .trim()
 }
 
+/** Grapheme-aware truncation boundaries: slices move inward so emoji and
+ * combining sequences never split; counts stay in UTF-16 code units. */
+const GRAPHEME_SEGMENTER = typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  : null
+
+function clipEnd(text, limit) {
+  if (limit >= text.length) return text.length
+  if (GRAPHEME_SEGMENTER === null) return limit
+  let end = 0
+  for (const { index, segment } of GRAPHEME_SEGMENTER.segment(text)) {
+    if (index + segment.length > limit) break
+    end = index + segment.length
+  }
+  return end
+}
+
+function clipStart(text, limit) {
+  const desired = text.length - limit
+  if (desired <= 0) return 0
+  if (GRAPHEME_SEGMENTER === null) return desired
+  for (const { index } of GRAPHEME_SEGMENTER.segment(text)) {
+    if (index >= desired) return index
+  }
+  return text.length
+}
+
 function clip(text, maximum) {
-  return text.length > maximum ? `${text.slice(0, maximum)}…` : text
+  return text.length > maximum ? `${text.slice(0, clipEnd(text, maximum))}…` : text
 }
 
 /** Split model output into clean, de-duplicated, bounded candidates. */
@@ -755,7 +845,7 @@ function isInstructionEcho(identity, cueIdentity) {
 
 function boundSuggestion(line) {
   if (line.length <= 240) return line
-  const cut = line.slice(0, 240)
+  const cut = line.slice(0, clipEnd(line, 240))
   const space = cut.lastIndexOf(' ')
   return space > 120 ? cut.slice(0, space) : cut
 }
