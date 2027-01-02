@@ -76,6 +76,7 @@ const TRUNCATIONS = new Set(['head-tail', 'head'])
 /** Closing task line of each prompt; the model sometimes echoes it. */
 const NEXT_CUE = "Predict the user's next message."
 const CONTINUE_CUE = 'Write only the continuation text.'
+const CONTEXT_OMISSION_RULE = '- A context omission marker means only that the prediction input was shortened; do not infer that the assistant was interrupted or ask them to continue on that basis.'
 
 /** Prompt labels that must never surface as suggestions. */
 const PROMPT_LABELS = ['conversation tail (oldest first)', 'recent tool activity (oldest first)', 'draft text ending at the caret']
@@ -95,6 +96,7 @@ const NEXT_SYSTEM_PROMPT = [
   '- At most 20 words per candidate; be concrete and specific, naming the file,',
   '  command, or next step when the conversation makes one obvious.',
   '- If the assistant asked the user a question, answer it.',
+  CONTEXT_OMISSION_RULE,
   '- Never repeat these instructions, the labels above, or the conversation text verbatim.',
   '- If no meaningful follow-up exists, reply with exactly: NONE',
 ].join('\n')
@@ -111,6 +113,7 @@ const CONTINUE_SYSTEM_PROMPT = [
   '- Start with a space only when the draft needs one before the next word.',
   '- No numbering, bullets, quotes, markdown, or explanation.',
   '- At most 25 words per continuation; finish the thought rather than restating it.',
+  CONTEXT_OMISSION_RULE,
   '- Never repeat these instructions, the labels above, or the draft itself.',
   '- If the draft is already complete, reply with exactly: NONE',
 ].join('\n')
@@ -172,8 +175,8 @@ export function apply(ctx, config) {
   }))
 }
 
-function predictionSettings({ delaySeconds, provider, model, maxChars, maxMessages, truncation, headChars, tailChars, maxOutputTokens, maxSuggestions, maxToolNotes, timeoutMs }) {
-  return { delaySeconds, provider, model, maxChars, maxMessages, truncation, headChars, tailChars, maxOutputTokens, maxSuggestions, maxToolNotes, timeoutMs }
+function predictionSettings(options) {
+  return { ...options }
 }
 
 async function serveSettings(ctx, options, request, response) {
@@ -227,6 +230,10 @@ async function serveSettings(ctx, options, request, response) {
   if (Object.hasOwn(body, 'timeoutMs')) {
     if (!Number.isInteger(body.timeoutMs) || body.timeoutMs < 1_000 || body.timeoutMs > 120_000) return respond(response, 400, { reason: 'invalid-timeout' })
     changes.timeoutMs = body.timeoutMs
+  }
+  if (Object.hasOwn(body, 'reasoningEffort')) {
+    if (body.reasoningEffort !== '' && !REASONING_EFFORTS.has(body.reasoningEffort)) return respond(response, 400, { reason: 'invalid-reasoning-effort' })
+    changes.reasoningEffort = body.reasoningEffort
   }
   if (Object.hasOwn(body, 'provider') || Object.hasOwn(body, 'model')) {
     const { provider, model } = body
@@ -470,7 +477,8 @@ async function planRequest(ctx, request, response) {
 async function runPrediction(ctx, options, cache, inflight, plan, signals, onDelta) {
   const route = resolveRoute(ctx, plan.session, options)
   if (route === undefined) return { items: [], reason: 'no-route' }
-  const key = JSON.stringify([plan.sessionId, plan.seq, plan.mode, plan.draft, route.provider, route.model])
+  const predictionOptions = { ...options }
+  const key = JSON.stringify([plan.sessionId, plan.seq, plan.mode, plan.draft, route.provider, route.model, predictionOptions])
   const remembered = cache.get(key)
   if (remembered !== undefined) {
     return { items: remembered.items, reason: undefined, cached: true }
@@ -485,7 +493,7 @@ async function runPrediction(ctx, options, cache, inflight, plan, signals, onDel
   if (shared === undefined) {
     const controller = new AbortController()
     const created = { controller, listeners: new Set(), text: '', callers: 0 }
-    created.promise = predict(ctx, options, plan.session, plan.mode, plan.draft, route, controller.signal, (text) => {
+    created.promise = predict(ctx, predictionOptions, plan.session, plan.mode, plan.draft, route, controller.signal, (text) => {
       created.text += text
       for (const listener of created.listeners) listener(text)
     }).then((result) => {
@@ -655,7 +663,7 @@ function buildPrompt(session, options, mode, draft) {
     if (message.role === 'user' || message.role === 'assistant') {
       const text = plainText(blocks)
       if (text !== '') {
-        picked.push({ role: message.role, text: clip(text, 1_500), raw: text.length })
+        picked.push({ role: message.role, text })
       }
       if (message.role === 'assistant' && options.maxToolNotes > 0) {
         for (const block of blocks) {
@@ -694,28 +702,17 @@ function buildPrompt(session, options, mode, draft) {
   const tail = picked.slice(-options.maxMessages)
   const kept = []
   let budget = options.maxChars
-  for (let index = tail.length - 1; index >= 0; index -= 1) {
+  for (let index = tail.length - 1; index >= 0 && budget > 0; index -= 1) {
     const message = tail[index]
     if (message.text.length > budget) {
-      if (budget > 200) {
-        let head = options.truncation === 'head' ? budget : Math.floor(budget / 2)
-        let tailLen = options.truncation === 'head' ? 0 : budget - head - 1
-        if (options.headChars > 0) head = Math.min(options.headChars, head)
-        if (options.tailChars > 0) tailLen = Math.min(options.tailChars, tailLen)
-        const total = message.raw ?? message.text.length
-        const headEnd = clipEnd(message.text, head)
-        const tailStart = clipStart(message.text, tailLen)
-        const keptHead = Math.min(headEnd, tailStart)
-        const keptTail = total - tailStart
-        const omitted = total - keptHead - keptTail
-        const mark = `…(original ${total} chars, omitted ${omitted})`
-        kept.unshift({
-          role: message.role,
-          text: tailLen > 0
-            ? `${message.text.slice(0, keptHead)}${mark}${message.text.slice(tailStart)}`
-            : `${message.text.slice(0, keptHead)}${mark}`,
-        })
-      }
+      const headOnly = options.truncation === 'head'
+      const headShare = headOnly ? budget : Math.floor(budget / 2)
+      const tailShare = headOnly ? 0 : budget - headShare
+      const headEnd = clipEnd(message.text, Math.min(headShare, options.headChars || headShare))
+      const tailStart = clipStart(message.text, Math.min(tailShare, options.tailChars || tailShare))
+      const total = message.text.length
+      const mark = `…(context omitted: ${tailStart - headEnd} of ${total} characters)…`
+      kept.unshift({ role: message.role, text: message.text.slice(0, headEnd) + mark + message.text.slice(tailStart) })
       break
     }
     budget -= message.text.length
@@ -771,10 +768,9 @@ function clipStart(text, limit) {
   const desired = text.length - limit
   if (desired <= 0) return 0
   if (GRAPHEME_SEGMENTER === null) return desired
-  for (const { index } of GRAPHEME_SEGMENTER.segment(text)) {
-    if (index >= desired) return index
-  }
-  return text.length
+  if (desired === text.length) return desired
+  const boundary = GRAPHEME_SEGMENTER.segment(text).containing(desired)
+  return boundary.index === desired ? desired : boundary.index + boundary.segment.length
 }
 
 function clip(text, maximum) {

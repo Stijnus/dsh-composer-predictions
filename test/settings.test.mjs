@@ -8,6 +8,7 @@ const savedModel = { provider: 'alternate', model: 'quick' }
 const SETTINGS_DEFAULTS = {
   maxChars: 8000, maxMessages: 10, truncation: 'head-tail', headChars: 0, tailChars: 0,
   maxOutputTokens: 220, maxSuggestions: 3, maxToolNotes: 6, timeoutMs: 20_000,
+  reasoningEffort: '',
 }
 const settingsOf = (overrides) => ({ provider: '', model: '', delaySeconds: 1, ...SETTINGS_DEFAULTS, ...overrides })
 
@@ -37,10 +38,11 @@ async function launch(t, initial = {}, { owner = true, editorFails = false, reap
         if (provider === 'broken') throw new Error('provider unavailable')
         return [{ id: 'quick', name: 'Quick', hiddenField: 'private-metadata' }]
       },
-      async prepareCall(route) {
-        calls.push(route)
+      async prepareCall(route, _signal, configure) {
+        const controls = configure(route, { reasoning: { efforts: [{ id: 'off' }, { id: 'high' }] } })
+        calls.push(controls)
         return {
-          config: route,
+          config: controls,
           async *stream() {
             yield { type: 'text-delta', text: 'add a short example' }
             yield { type: 'finish', reason: { kind: 'stop' } }
@@ -103,14 +105,14 @@ test('saves the selected model and delay, preserves other config, and routes pre
 test('saves the context budget and truncation knobs and rejects out-of-range values', async (t) => {
   const { request, readConfig } = await launch(t)
   const changed = {
-    maxChars: 12_000, maxMessages: 24, truncation: 'head', headChars: 300, tailChars: 100,
-    maxOutputTokens: 400, maxSuggestions: 5, maxToolNotes: 2, timeoutMs: 30_000,
+    maxChars: 12_001, maxMessages: 24, truncation: 'head', headChars: 301, tailChars: 101,
+    maxOutputTokens: 400, maxSuggestions: 5, maxToolNotes: 2, timeoutMs: 30_001, reasoningEffort: 'high',
   }
   const saved = await request(settingsPath, changed)
   assert.equal(saved.status, 200)
   assert.deepEqual(await saved.json(), settingsOf(changed))
   assert.deepEqual(await (await request(settingsPath)).json(), settingsOf(changed))
-  for (const invalid of [{ maxChars: 100 }, { maxMessages: 1 }, { truncation: 'bogus' }, { headChars: -1 }, { tailChars: 20_001 }, { maxOutputTokens: 8 }, { maxSuggestions: 6 }, { maxToolNotes: 21 }, { timeoutMs: 999 }]) {
+  for (const invalid of [{ maxChars: 100 }, { maxMessages: 1 }, { truncation: 'bogus' }, { headChars: -1 }, { tailChars: 20_001 }, { maxOutputTokens: 8 }, { maxSuggestions: 6 }, { maxToolNotes: 21 }, { timeoutMs: 999 }, { reasoningEffort: 'invalid' }]) {
     assert.equal((await request(settingsPath, invalid)).status, 400)
   }
   assert.deepEqual(readConfig(), changed)
@@ -171,4 +173,25 @@ test('saved settings take effect even when the Harness does not re-apply the plu
   assert.deepEqual(calls.map(({ provider, model, maxTokens }) => ({ provider, model, maxTokens })), [
     { ...savedModel, maxTokens: 300 },
   ])
+})
+
+test('saving a prediction option invalidates cached answers for the same draft', async (t) => {
+  const { request, calls } = await launch(t, {}, { reapplies: false })
+  const predict = async () => (await request('/composer-prediction', {
+    sessionId: 'session', mode: 'continue', draft: 'Please ',
+  })).json()
+
+  assert.equal((await predict()).cached, false)
+  assert.equal((await predict()).cached, true)
+  const saved = await request(settingsPath, { maxOutputTokens: 333, reasoningEffort: 'high' })
+  assert.equal(saved.status, 200)
+  assert.equal((await predict()).cached, false)
+  assert.equal((await predict()).cached, true)
+  assert.deepEqual(calls.map(({ maxTokens, reasoningEffort }) => [maxTokens, reasoningEffort]), [[220, 'off'], [333, 'high']])
+
+  const reset = await request(settingsPath, { reasoningEffort: '' })
+  assert.equal(reset.status, 200)
+  assert.equal((await reset.json()).reasoningEffort, '')
+  assert.equal((await predict()).cached, false)
+  assert.equal(calls.at(-1).reasoningEffort, 'off')
 })

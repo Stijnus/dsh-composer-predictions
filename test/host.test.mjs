@@ -173,6 +173,32 @@ test('next mode returns cleaned candidates and caches by session sequence', asyn
   assert.equal(JSON.parse(third.chunks.join('')).cached, false)
 })
 
+test('next mode sends the true end of a long reply to the model', async (t) => {
+  const start = 'The API review is complete.\n'
+  const end = '\nFinal result: all nine plugins remain compatible.'
+  const reply = start + 'x'.repeat(9_000) + end
+  for (const [mode, maxChars] of [['head-tail', 500], ['head-tail', 12_000], ['head', 500]]) {
+    await t.test(`${mode} with ${maxChars} characters`, async () => {
+      const harness = makeHarness({ config: { maxChars, truncation: mode, headChars: 100, tailChars: 151 } })
+      harness.sessions.set('s1', makeSession([text('assistant', reply)]))
+      const response = await callRoute(harness.routes.get(JSON_ENTRY), { sessionId: 's1' })
+      assert.equal(response.status, 200)
+      assert.equal(harness.llmCalls.length, 1)
+      const { messages, system } = harness.llmCalls[0].request
+      const [assistant] = JSON.parse(messages[0].content[0].text.split('\n')[1])
+      assert.equal(assistant.role, 'assistant')
+      if (maxChars >= reply.length) {
+        assert.equal(assistant.text === reply, true, 'a reply within budget stays complete')
+      } else {
+        const tail = mode === 'head-tail' ? 151 : 0
+        const omitted = reply.length - 100 - tail
+        assert.equal(assistant.text, reply.slice(0, 100) + `…(context omitted: ${omitted} of ${reply.length} characters)…` + (tail ? reply.slice(-tail) : ''))
+        assert.match(system, /do not infer that the assistant was interrupted/)
+      }
+    })
+  }
+})
+
 test('stream mode sends meta, deltas, and the final candidates', async () => {
   const harness = makeHarness({ reply: 'update the README\nrun the full suite' })
   harness.sessions.set('s1', makeSession(CONVERSATION))
