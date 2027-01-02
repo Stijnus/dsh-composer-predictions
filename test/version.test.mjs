@@ -9,7 +9,11 @@ const PACKAGE = JSON.parse(await readFile(new URL('../package.json', import.meta
 const CURRENT = PACKAGE.version
 const VERSION_PATH = '/composer-prediction/version'
 const NEXT = CURRENT.replace(/(\d+)$/, (patch) => String(Number(patch) + 1))
-const PREVIOUS = CURRENT.replace(/(\d+)$/, (patch) => String(Math.max(0, Number(patch) - 1)))
+const PREVIOUS = CURRENT.replace(/(\d+)\.(\d+)\.(\d+)$/, (_match, major, minor, patch) => {
+  if (Number(patch) > 0) return `${major}.${minor}.${Number(patch) - 1}`
+  if (Number(minor) > 0) return `${major}.${Number(minor) - 1}.0`
+  return `${Math.max(0, Number(major) - 1)}.0.0`
+})
 
 test('compareVersions orders releases and prereleases', () => {
   assert.equal(compareVersions('1.3.6', '1.3.6'), 0)
