@@ -12,6 +12,8 @@
         maxChars: 8000
         maxSuggestions: 3
         maxToolNotes: 6
+        # Over-budget message trimming: head-tail keeps both ends, head the opening.
+        truncation: head-tail
         # Optional fixed route for predictions; both or neither. Without a pair
         # the Session's own provider/model is used at its lowest reasoning effort.
         # provider: deepseek-account

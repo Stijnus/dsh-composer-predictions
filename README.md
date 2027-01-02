@@ -222,14 +222,23 @@ Override the row in your profile's `cordis.patch.yml`:
     timeoutMs: 20000       # 1000..120000
     maxMessages: 10        # 2..40 messages of transcript
     maxChars: 8000         # 500..40000 characters of transcript
+    truncation: head-tail  # head-tail | head
+    headChars: 0           # 0..20000; 0 uses the opening's budget share
+    tailChars: 0           # 0..20000; 0 uses the ending's budget share
     maxSuggestions: 3      # 1..5 candidates per request
     maxToolNotes: 6        # 0..20 recent tool calls in the prompt
     provider: deepseek-account   # optional fixed route; both keys or neither
     model: deepseek-flash
-    reasoningEffort: off   # off | low | high | max; omitted = model's lowest
+    reasoningEffort: off   # off | low | high | max; omitted = first supported effort
 ```
 
 A route override is a pair: half a pair is ignored and the Session route wins.
+These options are also available in the settings form. The transcript budget
+counts original message text newest first, without a per-message cap. Only an
+over-budget message is trimmed. Head + tail uses the original opening and ending;
+their shares split the remaining budget evenly (the ending gets the odd unit).
+Head only uses the entire remaining budget for the opening and ignores `tailChars`.
+Omission markers, tool notes and draft text are outside the transcript budget.
 A suggestion longer than 240 characters is cut at a word boundary.
 
 ### Running alongside Codex UI
